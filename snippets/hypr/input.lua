@@ -21,11 +21,11 @@ hl.config({
 -- On a different laptop replace it, or drop this line if there is no external mouse.
 hl.device({ name = "ven_04f3:00-04f3:311c-touchpad", accel_profile = "adaptive" })
 
--- Caps Lock works as Caps Lock. Omarchy makes it the Compose key
--- (compose:caps,shift:both_capslock_cancel); Compose moves to Right Alt instead.
+-- Caps Lock works as Caps Lock and Right Alt works as a normal Alt. Omarchy makes
+-- Caps the Compose key (compose:caps,shift:both_capslock_cancel); no Compose key here.
 -- Layout stays Omarchy's (read from /etc/vconsole.conf); only the options change.
 hl.config({
   input = {
-    kb_options = "compose:ralt",
+    kb_options = "",
   },
 })

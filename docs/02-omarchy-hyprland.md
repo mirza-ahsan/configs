@@ -58,7 +58,7 @@ Update from 4.0.x: the personal files above kept working; nothing needed rewriti
 
 - Touchpad: natural scrolling, adaptive acceleration. MACHINE-SPECIFIC device name, get it from `hyprctl devices`.
 - Mouse: `accel_profile = "flat"`, `sensitivity = 0` (1:1 movement).
-- Keyboard: `kb_options = "compose:ralt"` — Caps Lock stays Caps Lock; Compose moves to Right Alt. The layout
+- Keyboard: `kb_options = ""` — Caps Lock stays Caps Lock and Right Alt stays a normal Alt (no Compose key). The layout
   itself stays Omarchy's (from `/etc/vconsole.conf`).
 
 ## Window rules (snippets/hypr/hyprland.lua)
