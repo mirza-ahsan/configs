@@ -3,6 +3,7 @@
 # fullscreen, with the effect sized for the wrong window (it is measured once, at start).
 # Watches Hyprland for screensaver windows, forces float + fullscreen on the right workspace, waits until the size
 # has stopped changing, then restarts the effect once so it is measured against the final size.
+# Also hides the bar while a screensaver is open (it is on a special workspace, which the bar does not fade for).
 # Remove with: systemctl --user disable --now omarchy-screensaver-guard && rm ~/.local/bin/omarchy-screensaver-guard \
 #   ~/.config/systemd/user/omarchy-screensaver-guard.service
 CLASS=org.omarchy.screensaver
@@ -48,8 +49,41 @@ settle() { # address: runs until the window closes
   done
 }
 
+# The screensaver opens on a special workspace, and the bar only fades for a fullscreen window on the regular
+# workspace, so it stayed drawn over the screensaver. Hide it while any screensaver is open, unless the user had
+# already hidden it; the marker records that the guard hid it, so a restart of the guard still shows it again.
+marker="$XDG_RUNTIME_DIR/omarchy-screensaver-guard.bar-hidden"
+screensavers_open() { hc clients -j | jq -e --arg c "$CLASS" 'any(.[]; .class == $c)' >/dev/null; }
+hide_bar() {
+  [[ -e $marker ]] && return
+  omarchy-toggle-enabled bar-off && return
+  touch "$marker"
+  omarchy-toggle-bar on >/dev/null 2>&1
+}
+show_bar() {
+  [[ -e $marker ]] || return
+  rm -f "$marker"
+  omarchy-toggle-bar off >/dev/null 2>&1
+}
+screensavers_open || show_bar
+
+declare -A open
 socat -U - "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$sig/.socket2.sock" | while IFS= read -r line; do
-  [[ $line == openwindow\>\>* ]] || continue
-  IFS=, read -r addr _ cls _ <<<"${line#openwindow>>}"
-  [[ $cls == "$CLASS" ]] && settle "0x$addr" &
+  case $line in
+  openwindow\>\>*)
+    IFS=, read -r addr _ cls _ <<<"${line#openwindow>>}"
+    if [[ $cls == "$CLASS" ]]; then
+      open[$addr]=1
+      hide_bar
+      settle "0x$addr" &
+    fi
+    ;;
+  closewindow\>\>*)
+    addr=${line#closewindow>>}
+    if [[ -n ${open[$addr]:-} ]]; then
+      unset "open[$addr]"
+      ((${#open[@]} == 0)) && show_bar
+    fi
+    ;;
+  esac
 done

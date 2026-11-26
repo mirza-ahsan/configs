@@ -116,5 +116,10 @@ default size. `~/.local/bin/omarchy-screensaver-guard` (user service `omarchy-sc
 event socket for `org.omarchy.screensaver` windows, forces float + fullscreen whenever they are not, and restarts the
 effect once the size has stopped changing so it is measured against the final size. Reproduced by turning off float and
 fullscreen on the window with `hl.dsp.window.float/fullscreen` dispatches; the guard repaired it in under 2 s.
+The guard also hides the bar while a screensaver is open. Omarchy 4.5 opens the screensaver on a special workspace
+(`special:screensaver-<monitor>`), and the bar only fades for a fullscreen window on the *regular* active workspace,
+so it stayed drawn over a correctly fullscreen screensaver. The guard runs `omarchy-toggle-bar on` when a screensaver
+opens and `off` when the last one closes, skips it if the bar was already hidden by the user, and keeps a marker in
+`$XDG_RUNTIME_DIR` so a restarted guard still brings the bar back.
 Remove when Omarchy fixes it: `systemctl --user disable --now omarchy-screensaver-guard`, then delete the script, the
 unit, and the two manifest rows.
