@@ -15,4 +15,4 @@ o.window("^vlc$", { idle_inhibit = "focus" })
 
 -- Steam games (Proton/XWayland) can't block idle themselves, and controller input doesn't reset
 -- Hyprland's idle timer, so the screensaver started mid-game. Omarchy's steam rule only matches the client.
-o.window("^steam_app_", { idle_inhibit = "fullscreen" })
+o.window("^steam_app_.*$", { idle_inhibit = "fullscreen" })
