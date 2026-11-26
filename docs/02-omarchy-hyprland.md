@@ -69,6 +69,11 @@ Update from 4.0.x: the personal files above kept working; nothing needed rewriti
 - VLC gets `idle_inhibit = "focus"`: it runs through XWayland and cannot ask Wayland to block idle, so Omarchy's
   screensaver (150 s) started mid-playback. mpv is native Wayland and inhibits by itself. The rule only applies to
   windows opened after it is loaded.
+- Steam games get `idle_inhibit = "fullscreen"` (class `^steam_app_`). Proton games run through XWayland and
+  cannot block idle, and controller input (DualSense through Steam Input) never resets Hyprland's idle timer, so
+  the screensaver started 150 s into Cyberpunk. Omarchy's own rule matches only the Steam client (class `steam`).
+  Only while fullscreen, so a windowed game in the background does not keep the screen awake. Restart a running
+  game after loading the rule.
 
 ## Scaling and font size (MACHINE-SPECIFIC)
 
