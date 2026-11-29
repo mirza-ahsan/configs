@@ -12,8 +12,7 @@ these edits after running it.
 Header options the owner uses:
 
 ```
-timeout: 1                        # with quiet: boot the default after 1 s, screen stays blank; any key reveals the menu
-quiet: yes                        # (0 = instant boot with no way to open the menu; no = menu waits forever)
+timeout: no                       # no countdown: the menu waits until a key is pressed (default entry is preselected)
 term_font_scale: 3x3              # readable on a 3840x2400 panel; 4x4 is bigger but not sharper (scaled 8x16 bitmap font)
 wallpaper: boot():/limine-wallpaper.jpg
 wallpaper_style: stretched
