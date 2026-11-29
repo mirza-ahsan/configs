@@ -81,6 +81,9 @@ Needs the `dnsmasq` package (NetworkManager shared mode) — see `07`.
 Omarchy installs docker. The owner does not use it: `docker.service` is disabled (the socket stays enabled so it
 starts on demand). Do not enable it unless asked.
 
+The owner is in the `docker` group (`sudo usermod -aG docker $USER`, then log out and back in) so
+`overleaf-pdf` (LaTeX in a TeX Live container) runs without a sudo password. The group is root-equivalent.
+
 ## Removable media
 
 To make a USB stick usable on Linux, Windows and macOS: wipe it, create one partition and format it exFAT with a
