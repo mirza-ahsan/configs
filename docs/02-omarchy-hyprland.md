@@ -102,6 +102,14 @@ text-size command.
 
 - Bar layout: `~/.config/omarchy/shell.json` (`bar.layout.left/center/right`, a list of `{ "id": ... }`).
   Only the hotspot widget is added by this repo (see `07`).
+- Celsius: the widgets follow the system locale (`en_US` means Fahrenheit), so set it per widget in `shell.json`:
+  `{ "id": "omarchy.weather", "unit": "metric" }` and `{ "id": "omarchy.elsewhen", "units": "C", "cities": [...] }`
+  (the key is `unit` on the weather widget and `units` on the World Clock). Clicking a temperature in the World
+  Clock panel also flips it.
+- The weather widget hides itself until it has data. On StormFiber, Open-Meteo answers `403` to curl's default
+  User-Agent for the widget's long request, so it stayed hidden (checked 2026-12-02; the World Clock's shorter
+  request works). A `user-agent = ...` line in `~/.curlrc` gets past it but applies to all curl use, so it was
+  not added.
 - Themes: never edit colors here. `omarchy theme set <name>` changes everything, including Zed (`omazed`
   hook in `~/.config/omarchy/hooks/theme-set.d/omazed`), VS Code and Neovim (hot reload).
 - Extra menu entries: `~/.config/omarchy/extensions/omarchy-menu.jsonc` (unused by the owner).
