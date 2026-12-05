@@ -33,4 +33,5 @@ copy	omarchy-plugins/aztrek.hotspot	~/.config/omarchy/plugins/aztrek.hotspot	Hot
 link	~/.config/omarchy/plugins/aztrek.hotspot/bin/omarchy-hotspot	~/.local/bin/omarchy-hotspot	CLI backend of the widget
 manual	-	~/.config/omarchy/shell.toml	Set [font] base-size for the display (16 on the 3840x2400 14" panel); docs/02
 manual	-	~/.config/omarchy/shell.json	Add {"id":"aztrek.hotspot"} to bar.layout.right, then `omarchy plugin enable aztrek.hotspot` (docs/07); set Celsius on omarchy.weather and omarchy.elsewhen (docs/02)
+manual	-	~/.config/systemd/user/omarchy-browser-prewarm.service	Stop the browser running hidden: `systemctl --user stop` then `mask omarchy-browser-prewarm.service` (docs/08)
 manual	-	~/.config/git/config	Omarchy ships good defaults; only set identity and run `git lfs install` (docs/01)

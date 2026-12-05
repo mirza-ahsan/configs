@@ -57,6 +57,7 @@ The personal Hyprland files kept working. The upgrade itself needs care: see `06
 - Apps: **Folio** replaces Nautilus, **Omaview** replaces imv and mpv-mpris, Omawrite opens Markdown. New installs
   use Google Chrome and foot; an upgrade keeps your browser and terminal. The old `{ omarchy = "nautilus" }` binding
   action still works but the current name is `files`.
+- The default browser is kept running hidden after its windows close; the owner turns that off (`08`).
 - Boot and login: Omarchy's own boot splash replaces Plymouth, and greetd replaces SDDM (`06`).
 - Screensaver: a native one that covers every display, bar included, and closes on mouse or key input. The 4.5
   workaround service this repo carried is gone.

@@ -21,6 +21,20 @@ Packages are listed in `packages/`. Roles on the original machine:
 | Zoom | **web app only**, never the native client |
 | Obsidian | removed |
 
+## Closing the browser really closes it
+
+Omarchy 4.6 starts the default (Chromium-based) browser with no window and keeps it running after the last window
+closes, so it opens instantly (user service `omarchy-browser-prewarm`, about 380 MB by Omarchy's estimate). The owner
+wants closed apps to be closed, so it is masked, which is the way the unit file says to turn it off:
+
+```bash
+systemctl --user stop omarchy-browser-prewarm.service
+systemctl --user mask omarchy-browser-prewarm.service
+```
+
+The browser then takes a fraction of a second longer to open. Undo with
+`systemctl --user unmask omarchy-browser-prewarm.service && systemctl --user start omarchy-browser-prewarm.service`.
+
 ## Web apps
 
 `packages/webapps.tsv` lists the web apps. Create each one with Omarchy's tool so Omarchy manages the launcher
