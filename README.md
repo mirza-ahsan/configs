@@ -49,7 +49,7 @@ Then follow the printed `manual` steps and the docs. `./deploy.sh --only nvim` l
 - Ghostty and Brave Origin instead of Omarchy 4.6's defaults (foot, Google Chrome).
 - tmux with prefix `Ctrl+S`, zero escape delay, resurrect; zsh with starship; Neovim tuned to feel like Zed.
 - Themed hotspot toggle in the top bar.
-- Codeforces from Zed: one click fetches a problem, `space c` keys test, submit and stress it.
+- Codeforces from Zed: one click fetches a problem, `space c` keys test and submit it.
 
 ## Safety
 

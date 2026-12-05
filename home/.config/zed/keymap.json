@@ -57,7 +57,6 @@
       "space c t": ["task::Spawn", { "task_name": "cf: test" }],
       "space c s": ["task::Spawn", { "task_name": "cf: submit" }],
       "space c a": ["task::Spawn", { "task_name": "cf: add test" }],
-      "space c x": ["task::Spawn", { "task_name": "cf: stress" }],
       "space c p": ["task::Spawn", { "task_name": "cf: pick problem" }]
     }
   }

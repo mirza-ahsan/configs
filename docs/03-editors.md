@@ -87,12 +87,11 @@ with the samples saved. There is deliberately no template or boilerplate: all co
 | `space c t` | `cf test` | run every saved test; whitespace ignored, floats to 1e-6 |
 | `space c s` | `cf submit` | test, copy the code, open the submit page, notify the verdict |
 | `space c a` | `cf add` | add a test of your own |
-| `space c x` | `cf stress` | compare against a brute force on random inputs; you write both helper files |
 | `space c p` | `cf pick 1200 dp` | open a random unsolved problem at a rating, optionally by tag |
 | | `cf handle <name>` | once; enables verdict popups and skips solved problems |
 
 The Python builds are the ones in the Codeforces language list: **PyPy 3.10 (7.3.15)**, the default for tests and
-the one to submit with, and **Python 3.13.2** (`cf test --cpython`, and the stress-test helpers). The distribution's
+the one to submit with, and **Python 3.13.2** (`cf test --cpython`). The distribution's
 `pypy3` is newer and `uv` only offers a later PyPy 3.10, so PyPy comes from its official tarball. Neither needs root.
 
 Set up after `deploy.sh`:

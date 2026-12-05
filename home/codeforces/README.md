@@ -12,7 +12,6 @@
 | `space c t` | `cf test`   | run all tests of the current file |
 | `space c s` | `cf submit` | test, copy the code, open the submit page, watch for the verdict |
 | `space c a` | `cf add`    | add your own test |
-| `space c x` | `cf stress` | compare against a brute force on random inputs |
 | `space c p` | `cf pick`   | open a random unsolved problem; asks for rating and tags |
 |             | `cf handle` | show or save your Codeforces handle |
 
@@ -33,9 +32,6 @@ A solution can be given as `4a` or as a path. Without one, the most recently cha
 
     cf add 4a                    new empty test: tests/4a/c1.in and c1.out
 
-    cf stress 4a                 500 random tests
-    cf stress 4a -n 2000         or as many as you like
-
     cf pick                      asks for rating and tags
     cf pick 800                  by rating (steps of 100)
     cf pick 1200 dp greedy       problems that have both tags
@@ -54,20 +50,10 @@ A solution can be given as `4a` or as a path. Without one, the most recently cha
 - Interactive problems are not checked; run `.venv/bin/python 4a.py` in a terminal here and type the replies.
 - A file you create yourself, such as `71a.py`, can be tested (add tests first) and submitted too.
 
-## Stress testing
-
-The first run opens two empty files for you to write:
-
-- `stress/<problem>_gen.py` prints one random small input. `sys.argv[1]` is the run number; use it as the seed.
-- `stress/<problem>_brute.py` is a slow but surely correct solution.
-
-Then run it again from your solution. The first input where your answer differs, or your program crashes or times
-out, is saved as your own test. This only works for problems with a single correct answer.
-
 ## Versions (same as the Codeforces language list)
 
 - PyPy 3.10 (7.3.15): the default for tests; submit with this language. `.venv` here uses it too.
-- Python 3.13.2: `cf test <problem> --cpython`, and the stress-test generator and brute force.
+- Python 3.13.2: `cf test <problem> --cpython`.
 
 ## Pieces
 

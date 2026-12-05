@@ -151,7 +151,7 @@ def target(argument):
         if not files:
             die(f"No solutions in {ROOT}")
         path = max(files, key=lambda f: f.stat().st_mtime)
-    if path.suffix != ".py" or path.parent.name == "stress":
+    if path.suffix != ".py":
         die(f"{path.name} is not a solution file. Switch to your solution tab first.")
     return path
 
@@ -513,57 +513,6 @@ def cmd_pick(args):
     launch("xdg-open", url)
 
 
-# ---------------------------------------------------------------- stress testing
-
-
-def cmd_stress(args):
-    solution = target(args.file)
-    stem = solution.stem
-    folder = ROOT / "stress"
-    folder.mkdir(parents=True, exist_ok=True)
-    generator, brute = folder / f"{stem}_gen.py", folder / f"{stem}_brute.py"
-    for path in (generator, brute):
-        path.touch(exist_ok=True)
-    if not all(p.read_text().strip() for p in (generator, brute)):
-        open_in_zed(brute, generator)
-        print("Write both files (opened in Zed), then switch back to your solution and stress again.")
-        print(f"  {generator.name}: prints a random small input (sys.argv[1] = run number, use as seed)")
-        print(f"  {brute.name}: a slow but surely correct solution, same input and output format")
-        return
-    # The helpers run on CPython (starts faster); your solution runs on PyPy, as when submitted.
-    python, judge = cpython(), pypy()
-    limit = max(load_meta(stem).get("timeLimit", 2000) / 1000 * 3, 5)
-    for seed in range(1, args.count + 1):
-        data, err, code, _ = execute([python, str(generator), str(seed)], "", 10, folder)
-        if code != 0:
-            die(f"Generator failed on seed {seed}:\n{err}")
-        expected, err, code, _ = execute([python, str(brute)], data, 30, folder)
-        if code != 0:
-            die(f"Brute force failed or timed out on seed {seed}:\n{err}\nInput:\n{data}")
-        out, err, code, _ = execute([judge, str(solution)], data, limit, solution.parent)
-        if code == 0 and same_output(out, expected):
-            if seed % 25 == 0:
-                print(dim(f"{seed} tests agree"), flush=True)
-            continue
-        reason = "timed out" if code is None else "crashed" if code else "gave a different answer"
-        print(red(f"✗ Seed {seed}: your solution {reason}"))
-        block("input", data)
-        block("brute force", expected)
-        block("yours", out)
-        if err.strip():
-            block("stderr", err)
-        cases = tests_dir(stem)
-        cases.mkdir(parents=True, exist_ok=True)
-        number = 1
-        while (cases / f"c{number}.in").exists():
-            number += 1
-        (cases / f"c{number}.in").write_text(data)
-        (cases / f"c{number}.out").write_text(expected)
-        print(f"Saved as test c{number}, so `cf: test` now includes it.")
-        sys.exit(1)
-    print(green(f"All {args.count} random tests agree."))
-
-
 # ---------------------------------------------------------------- Competitive Companion listener
 
 
@@ -713,9 +662,6 @@ def main():
     sub.add_argument("--cpython", action="store_true", help=f"use Python {CPYTHON} instead of PyPy")
     add("submit", cmd_submit, "test, copy the code, open the submit page").add_argument("file", nargs="?")
     add("add", cmd_add, "add your own test case").add_argument("file", nargs="?")
-    sub = add("stress", cmd_stress, "compare against a brute force on random inputs")
-    sub.add_argument("file", nargs="?")
-    sub.add_argument("-n", "--count", type=int, default=500)
     sub = add("pick", cmd_pick, "open a random unsolved problem, e.g. cf pick 1200 dp")
     sub.add_argument("rating", nargs="?", type=int)
     sub.add_argument("tags", nargs="*")
