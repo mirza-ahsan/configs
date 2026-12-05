@@ -2,8 +2,14 @@
 
 ## tmux (`home/.config/tmux/personal.conf`)
 
-Omarchy's `~/.config/tmux/tmux.conf` ends with `source-file -q ~/.config/tmux/personal.conf`, so this file is
-the only tmux file the repo owns. It changes behavior and keys only; colors stay with Omarchy's theme.
+This is the only tmux file the repo owns. Omarchy's default `~/.config/tmux/tmux.conf` does **not** load it, so add
+this line at the end of that file once (a manual row in the manifest):
+
+```
+source-file -q ~/.config/tmux/personal.conf
+```
+
+It changes behavior and keys only; colors stay with Omarchy's theme.
 
 | Setting | Why |
 |---|---|
@@ -18,12 +24,18 @@ the only tmux file the repo owns. It changes behavior and keys only; colors stay
 | status bar at the bottom, 12-hour clock | |
 | plugins: TPM + tmux-resurrect (`prefix Ctrl+S` save, `prefix Ctrl+R` restore) | |
 
-After first deploy press `prefix` then `Shift+I` inside tmux to install TPM plugins.
+Omarchy does not ship TPM. After the first deploy clone it, then press `prefix` then `Shift+I` inside tmux:
+
+```bash
+git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
+```
 
 Consequence: because Ctrl+S is the prefix, **Ctrl+S never reaches Neovim inside tmux**. Do not bind Neovim
 keys to it, and note that Ctrl+A (readline "start of line") is untouched.
 
 ## Ghostty (`home/.config/ghostty/config`)
+
+Omarchy 4.6's default terminal is foot; `omarchy install terminal ghostty` installs Ghostty and makes it the default.
 
 - First line includes Omarchy's theme file (`config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"`),
   which is how colors follow the theme.
@@ -31,7 +43,7 @@ keys to it, and note that Ctrl+A (readline "start of line") is untouched.
 - Keys: Shift+Insert paste, Ctrl+Insert copy, Shift+Enter sent as CSI-u (TUIs can tell it from Enter),
   Alt+Shift+Enter as CSI-u (tmux), `ctrl+shift+e` unbound so Neovim/Zed get it, split-resize chords.
 - `async-backend = epoll` fixes general slowness on Hyprland; scrolling multiplier 0.95.
-- `font-size` should agree with `omarchy-display-text-size` (see `02`).
+- `font-size` should agree with `omarchy display text size` (see `02`).
 
 ## Zsh (`home/.zshrc`)
 

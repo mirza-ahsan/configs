@@ -11,7 +11,7 @@ copy	home/.config/pacman/makepkg.conf	~/.config/pacman/makepkg.conf	AUR builds d
 copy	home/.local/bin/makepkg-dlagent	~/.local/bin/makepkg-dlagent	Download agent used by makepkg.conf above; needs aria2
 copy	home/.config/claude-desktop-flags.conf	~/.config/claude-desktop-flags.conf	Claude desktop uses GNOME Keyring on Hyprland (docs/08)
 copy	home/.config/ghostty/config	~/.config/ghostty/config	Terminal behavior; colors come from Omarchy's theme include (docs/04)
-copy	home/.config/tmux/personal.conf	~/.config/tmux/personal.conf	Needs Omarchy's tmux.conf, which sources it (docs/04)
+copy	home/.config/tmux/personal.conf	~/.config/tmux/personal.conf	Loaded only once ~/.config/tmux/tmux.conf sources it (see the manual row; docs/04)
 copy	home/.config/zed/settings.json	~/.config/zed/settings.json	No theme key: the omazed hook sets it (docs/03)
 copy	home/.config/zed/keymap.json	~/.config/zed/keymap.json	Vim keymap (docs/03)
 copy	home/.config/Code/User/settings.json	~/.config/Code/User/settings.json	No colorTheme key: Omarchy writes it (docs/03)
@@ -26,7 +26,9 @@ append	snippets/hypr/bindings.lua	~/.config/hypr/bindings.lua	Keybinds (docs/02)
 append	snippets/hypr/input.lua	~/.config/hypr/input.lua	Touchpad/mouse/keyboard options; one device name is machine specific
 append	snippets/hypr/looknfeel.lua	~/.config/hypr/looknfeel.lua	Scrolling layout as default
 append	snippets/hypr/hyprland.lua	~/.config/hypr/hyprland.lua	Window rules at the end of the file
-manual	snippets/hypr/monitors.lua	~/.config/hypr/monitors.lua	Scale is hardware dependent: choose per display (docs/02)
+manual	snippets/hypr/monitors.lua	~/.config/hypr/monitors.lua	Scale is hardware dependent: use the monitor panel or `omarchy hyprland monitor scaling` (docs/02)
+manual	-	~/.config/tmux/tmux.conf	Append the line `source-file -q ~/.config/tmux/personal.conf` if it is not there (docs/04)
+manual	-	~/.config/xdg-terminals.list	Make Ghostty and Brave Origin the defaults: `omarchy install terminal ghostty`, `omarchy default browser brave-origin` (docs/08)
 copy	omarchy-plugins/aztrek.hotspot	~/.config/omarchy/plugins/aztrek.hotspot	Hotspot bar widget (docs/07)
 link	~/.config/omarchy/plugins/aztrek.hotspot/bin/omarchy-hotspot	~/.local/bin/omarchy-hotspot	CLI backend of the widget
 manual	-	~/.config/omarchy/shell.toml	Set [font] base-size for the display (16 on the 3840x2400 14" panel); docs/02

@@ -6,35 +6,41 @@ Packages are listed in `packages/`. Roles on the original machine:
 
 | Role | App |
 |---|---|
-| Browser | Brave Origin (default for http/https/mailto), `SUPER+B` |
-| Editors | Zed (`SUPER+Z`), VS Code (`SUPER+C`), Neovim |
+| Browser | Brave Origin (default), `SUPER+B`; Zen installed as a second browser |
+| Editors | Zed (`SUPER+Z`), VS Code (`SUPER+C`), Neovim (Omarchy's default editor) |
 | Terminal | Ghostty + tmux |
+| Files | Folio (Omarchy), `SUPER+E` |
 | PDF | **PdfCraft** (AUR `pdfcraft-bin`) as the default for PDF; Papers for comic-book and DjVu files |
 | EPUB | Foliate |
+| Markdown | Omawrite (Omarchy) |
+| Images, audio | Omaview (Omarchy) |
+| Video | VLC is the default for MP4; MKV still opens in Omaview |
 | Chat | Discord through Vesktop (the `discord://` handler), WhatsApp as a web app |
 | Music | Spotify |
+| Agents | Claude Code (default agent), Codex, Pi |
 | Zoom | **web app only**, never the native client |
 | Obsidian | removed |
 
 ## Web apps
 
 `packages/webapps.tsv` lists the web apps. Create each one with Omarchy's tool so Omarchy manages the launcher
-and icon: `omarchy-webapp-install "<name>" "<url>" "<icon-url>"`. WhatsApp, GitHub and YouTube also have
-`SUPER` bindings through `snippets/hypr/bindings.lua`.
+and icon: `omarchy webapp install "<name>" "<url>" "<icon-url>"` (Zoom already ships with Omarchy).
+WhatsApp and YouTube also have `SUPER` bindings through `snippets/hypr/bindings.lua` (GitHub opens as an ordinary browser tab).
 
 ## Default applications
 
-Check with `xdg-mime query default <mime>`; set with `xdg-mime default <app>.desktop <mime>`.
-
 ```bash
-xdg-mime default brave-origin.desktop x-scheme-handler/http x-scheme-handler/https text/html
+omarchy default browser brave-origin                                # browser, including XDG http/https handlers
+omarchy install terminal ghostty                                    # terminal
 xdg-mime default vesktop.desktop x-scheme-handler/discord
-xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf   # only after PdfCraft is installed
+xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf    # only after PdfCraft is installed
+xdg-mime default vlc.desktop video/mp4
+xdg-mime default vlc.desktop video/x-matroska                       # optional: VLC for MKV too
 ```
 
-Omarchy's `~/.config/mimeapps.list` and Hyprland's `hyprland-mimeapps.list` hold the results; edit through
-`xdg-mime`, not by hand. If PdfCraft does not open files passed to it, check that the `Exec=` line of its
-`.desktop` file ends with a file placeholder (`%f` or `%u`).
+Check with `xdg-mime query default <mime>`; edit through `xdg-mime` or `omarchy default`, not by hand. If PdfCraft
+does not open files passed to it, check that the `Exec=` line of its `.desktop` file ends with a file placeholder
+(`%f`, `%u` or `%U`).
 
 ## Claude desktop
 
