@@ -4,30 +4,35 @@ Goal: take a fresh Omarchy install to the owner's setup with the least risk.
 
 ## Prerequisites
 
-- Omarchy installed and booted into Hyprland (Omarchy 4.x: Lua-based Hyprland config, Quickshell bar).
+- Omarchy 4.6 installed and booted into Hyprland (Lua-based Hyprland config, Quickshell bar).
 - Network, a user with `sudo`, and the account that will own the files.
 - This repo cloned, for example `git clone git@github.com:mirza-ahsan/configs.git ~/configs`.
   (Cloning over SSH needs an SSH key that is registered on GitHub; see "Git and SSH" below.)
 
-Omarchy already provides: Hyprland + Quickshell bar, ghostty, tmux (with TPM), Neovim with LazyVim, Brave,
-nautilus, clang/gcc, fzf/ripgrep/fd/zoxide/starship, NVIDIA driver, bluez, ufw, OBS. Do not reinstall them.
+Omarchy 4.6 already provides: Hyprland + Quickshell bar and dock, the foot terminal, tmux, Neovim with
+LazyVim, Google Chrome (new installs), Folio (files), Omaview (images, video, audio), Omawrite, fzf/ripgrep/fd/
+zoxide/starship, mise, node, uv, cmake, docker, bluez, ufw, and the hardware drivers. Do not reinstall or remove
+them. **Not** included: ghostty, Brave Origin, clang and OBS (they are in `packages/pacman.txt`), and tmux's plugin
+manager (`04`).
 
 ## Steps
 
 1. **Review what will change.** `./deploy.sh --dry-run` prints one line per manifest row. `same` means nothing
    to do, `copy`/`append`/`link` are changes, `manual` rows need a human decision.
 2. **Packages.** Follow the headers in `packages/pacman.txt` and `packages/aur.txt`. Remove anything the user does
-   not want. Things the owner explicitly removed from Omarchy's defaults: Obsidian (and Zoom is a web app, never
-   the native client).
-3. **Deploy.** `./deploy.sh`. Existing files that differ are saved in `~/.configs-backup/<timestamp>/`.
-4. **Manual rows**, in this order:
+   not want. Things the owner does not use from Omarchy's defaults: Obsidian (remove it) and the native Zoom client
+   (Zoom is a web app).
+3. **Defaults.** `omarchy install terminal ghostty` and `omarchy default browser brave-origin`.
+4. **Deploy.** `./deploy.sh`. Existing files that differ are saved in `~/.configs-backup/<timestamp>/`.
+5. **Manual rows**, in this order:
    - Hyprland monitor scale and text size: `docs/02-omarchy-hyprland.md`.
-   - Hotspot widget: `docs/07-hotspot-plugin.md`.
+   - tmux `source-file` line: `docs/04-terminal-shell.md`.
+   - Hotspot widget and Celsius: `docs/07-hotspot-plugin.md`, `docs/02-omarchy-hyprland.md`.
    - Git identity (below).
-5. **Reload.** `hyprctl reload` (Hyprland), open a new terminal (ghostty/zsh), `tmux source-file ~/.config/tmux/tmux.conf`
+6. **Reload.** `hyprctl reload` (Hyprland), open a new terminal (ghostty/zsh), `tmux source-file ~/.config/tmux/tmux.conf`
    (tmux), restart Neovim (it will install plugins on first start), restart Zed/VS Code.
-6. **Editor extensions.** `docs/03-editors.md`.
-7. **Optional.** toolchains (`05`), system tweaks (`06`), apps and defaults (`08`).
+7. **Editor extensions.** `docs/03-editors.md`.
+8. **Optional.** toolchains (`05`), system tweaks (`06`), apps and defaults (`08`).
 
 ## Git and SSH
 
@@ -47,7 +52,8 @@ exceptions kept outside it (`~/configs`, `~/aiml`).
 
 ## Claude Code
 
-- Native Claude Code lives at `~/.local/bin/claude` (installed by Omarchy's agent hook). mise is not installed (docs/05).
+- `claude` on `PATH` is Omarchy's account dispatcher (`~/.local/state/omarchy/agent-accounts/bin/claude`, used by the
+  agents panel to switch accounts). It runs the native install in `~/.local/bin/claude`.
 - `~/.claude/settings.json` enables the plugins `frontend-design@claude-plugins-official` and
   `clangd-lsp@claude-plugins-official`. Enable them with `/plugin` if missing.
 - The owner marked `/` as trusted in `~/.claude.json` (`projects["/"].hasTrustDialogAccepted = true`) so Claude

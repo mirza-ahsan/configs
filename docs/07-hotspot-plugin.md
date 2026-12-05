@@ -21,8 +21,8 @@ Files (`omarchy-plugins/aztrek.hotspot/`):
 3. Firewall: the three ufw rules in `docs/06-system-tweaks.md`.
 4. Enable the widget: `omarchy plugin validate ~/.config/omarchy/plugins/aztrek.hotspot`, then
    `omarchy plugin enable aztrek.hotspot right`. If the bar does not show it, add
-   `{ "id": "aztrek.hotspot" }` to `bar.layout.right` in `~/.config/omarchy/shell.json` (the owner has it between
-   the tray and the agents widgets). Plugins hot-reload.
+   `{ "id": "aztrek.hotspot" }` to `bar.layout.right` in `~/.config/omarchy/shell.json` (the owner has it just
+   before the agents widget). Plugins hot-reload.
 5. Set the password once: click the bar icon, open the popup, type a password (8-63 characters). It is stored in
    the NetworkManager profile (`omarchy-hotspot`), never in this repo.
 
@@ -35,4 +35,5 @@ Files (`omarchy-plugins/aztrek.hotspot/`):
   the band actually in use.
 - State is in `~/.local/state/omarchy-hotspot/` (preferred band, last start note, lock, the Wi-Fi connection to
   restore). Calls are serialized with `flock`.
-- Run the checks after any change: `omarchy-plugins/aztrek.hotspot/tests/run-tests.sh`.
+- Run the checks after any change: `omarchy-plugins/aztrek.hotspot/tests/run-tests.sh` (39 of 39 passed on
+  Omarchy 4.6.0).

@@ -1,7 +1,8 @@
 # configs
 
 Everything needed to rebuild one person's **Omarchy** laptop (Arch + Hyprland + Quickshell), written so that an
-AI assistant — or a human — can read this folder and reproduce the setup on another machine.
+AI assistant — or a human — can read this folder and reproduce the setup on another machine. Last checked against
+**Omarchy 4.6.0** on 2026-12-05.
 
 It stores only what is **theme independent**: editor settings, tmux and shell behavior, Hyprland keybinds and
 input, toolchain notes, package lists and a custom hotspot bar widget. Colors, wallpapers and fonts belong to
@@ -45,6 +46,7 @@ Then follow the printed `manual` steps and the docs. `./deploy.sh --only nvim` l
 - One language server and one formatter per language, no duplicate diagnostics (pyrefly + ruff without overlap,
   clangd + clang-format, gopls, prettier).
 - clang is the default C/C++ compiler everywhere; one shared `.clang-format`.
+- Ghostty and Brave Origin instead of Omarchy 4.6's defaults (foot, Google Chrome).
 - tmux with prefix `Ctrl+S`, zero escape delay, resurrect; zsh with starship; Neovim tuned to feel like Zed.
 - Themed hotspot toggle in the top bar.
 

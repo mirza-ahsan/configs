@@ -9,7 +9,7 @@ update the repository, see "Keeping the repo current" at the bottom.
 
 ## Ground rules
 
-1. **Omarchy owns the base.** Omarchy (Arch + Hyprland + Quickshell, with LazyVim, tmux, ghostty and the rest
+1. **Omarchy owns the base.** Omarchy 4.6 (Arch + Hyprland + Quickshell, with LazyVim, tmux and the rest
    preconfigured) is assumed to be installed. This repo is a thin personal layer on top. Never replace
    Omarchy-managed files wholesale; the manifest only touches files that are safe to own, and *appends*
    marked blocks to the Hyprland Lua files. Omarchy updates must keep working.
@@ -25,6 +25,10 @@ update the repository, see "Keeping the repo current" at the bottom.
 6. **Back up before replacing.** `deploy.sh` does this automatically (`~/.configs-backup/<timestamp>/`).
    Do the same for anything you change by hand.
 7. Verify each step (run the tool, reload the config, open a file) instead of assuming it worked.
+8. **Never ask for the sudo password in chat or put it in a command or file.** Use `sudo` in a terminal the owner
+   can type into, or `pkexec` for a graphical prompt (set its reason with `omarchy-shell -q omarchy.polkit expect`).
+9. **Keep `mise` installed**, and be wary of removing other Omarchy base packages: upgrades can assume they are
+   there (docs/05).
 
 ## Order of operations
 
@@ -63,6 +67,8 @@ keys that the live files carry. Use it on a fresh or different install.
   `doautocmd User VeryLazy` before checking mappings.
 - tmux prefix is **Ctrl+S**, so Ctrl+S never reaches Neovim inside tmux. Pick other keys for Neovim mappings.
 - Quickshell plugins hot-reload; validate with `omarchy plugin validate <path>`.
+- `omarchy update` stops at the first failing migration and leaves the rest pending. Check
+  `omarchy-migrate --pending` and do not reboot a half-upgraded system (docs/06, "Updates").
 
 ## Keeping the repo current
 
