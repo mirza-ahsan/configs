@@ -23,6 +23,10 @@ CACHE = Path.home() / ".cache/cf/problems.json"
 PORT = 27121
 API = "https://codeforces.com/api/"
 
+# The same Python builds Codeforces offers; change these when the submit page does (docs: README).
+PYPY = Path.home() / ".local/share/cf/pypy3.10-v7.3.15-linux64/bin/pypy3"
+CPYTHON = "3.13.2"
+
 
 def config():
     try:
@@ -149,11 +153,24 @@ def target(argument):
 # ---------------------------------------------------------------- running tests
 
 
+def cpython():
+    command = ["uv", "python", "find", "--no-project", "--managed-python", CPYTHON]
+    found = subprocess.run(command, capture_output=True, text=True, check=False)
+    if found.returncode != 0:
+        die(f"Python {CPYTHON} is missing. Install it with: uv python install --no-bin {CPYTHON}")
+    return found.stdout.strip()
+
+
+def pypy():
+    if not PYPY.exists():
+        die(f"PyPy 3.10 (7.3.15) is missing: expected {PYPY}")
+    return str(PYPY)
+
+
 def interpreter(use_cpython=False):
-    pypy = shutil.which("pypy3")
-    if pypy and not use_cpython:
-        return pypy, "PyPy"
-    return "/usr/bin/python3", "CPython"
+    if use_cpython:
+        return cpython(), f"Python {CPYTHON}"
+    return pypy(), "PyPy 3.10"
 
 
 def execute(command, data, timeout, cwd):
@@ -214,7 +231,7 @@ def run_tests(solution, use_cpython=False):
     title = meta.get("name", stem)
     print(f"{paint('1', title)}  {dim(f'{label} · limit {limit:g}s')}")
     if meta.get("interactive"):
-        print(yellow("Interactive problem: samples cannot be checked. Try it with pypy3 in a terminal."))
+        print(yellow("Interactive problem: samples cannot be checked. Try it with python in Zed's terminal."))
         return None
     if not inputs:
         print(yellow("No tests yet. Fetch the problem with Competitive Companion, or use `cf: add test`."))
@@ -316,7 +333,7 @@ def cmd_submit(args):
         watcher += [str(meta["contest"]), meta["index"], str(int(time.time()))]
         subprocess.run(watcher, check=False)
     subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"\nCode copied. Paste it on the submit page (language: PyPy 3).\n{dim(url)}")
+    print(f"\nCode copied. Paste it on the submit page (language: PyPy 3.10).\n{dim(url)}")
     if handle:
         print(dim(f"Watching {handle}'s submissions; the verdict will pop up."))
     else:
@@ -491,8 +508,8 @@ def cmd_stress(args):
         print(f"  {generator.name}: prints a random small input (sys.argv[1] = run number, use as seed)")
         print(f"  {brute.name}: a slow but surely correct solution, same input and output format")
         return
-    # CPython here: for thousands of tiny runs it starts faster than PyPy.
-    python = "/usr/bin/python3"
+    # The helpers run on CPython (starts faster); your solution runs on PyPy, as when submitted.
+    python, judge = cpython(), pypy()
     limit = max(load_meta(stem).get("timeLimit", 2000) / 1000 * 3, 5)
     for seed in range(1, args.count + 1):
         data, err, code, _ = execute([python, str(generator), str(seed)], "", 10, folder)
@@ -501,7 +518,7 @@ def cmd_stress(args):
         expected, err, code, _ = execute([python, str(brute)], data, 30, folder)
         if code != 0:
             die(f"Brute force failed or timed out on seed {seed}:\n{err}\nInput:\n{data}")
-        out, err, code, _ = execute([python, str(solution)], data, limit, solution.parent)
+        out, err, code, _ = execute([judge, str(solution)], data, limit, solution.parent)
         if code == 0 and same_output(out, expected):
             if seed % 25 == 0:
                 print(dim(f"{seed} tests agree"), flush=True)
@@ -658,7 +675,7 @@ def main():
 
     sub = add("test", cmd_test, "run the saved tests")
     sub.add_argument("file", nargs="?")
-    sub.add_argument("--cpython", action="store_true", help="use CPython instead of PyPy")
+    sub.add_argument("--cpython", action="store_true", help=f"use Python {CPYTHON} instead of PyPy")
     add("submit", cmd_submit, "test, copy the code, open the submit page").add_argument("file", nargs="?")
     add("add", cmd_add, "add your own test case").add_argument("file", nargs="?")
     sub = add("stress", cmd_stress, "compare against a brute force on random inputs")

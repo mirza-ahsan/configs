@@ -20,8 +20,13 @@
 
     cf handle NAME      once, for verdict popups and to skip solved problems
     cf pick 1200 dp     rating, then optional tag
-    cf test 4a --cpython
+    cf test 4a --cpython    # Python 3.13.2 instead of PyPy
     cf stress 4a -n 2000
+
+## Versions (same as the Codeforces language list)
+
+- PyPy 3.10 (7.3.15): the default for tests; submit with this language. `.venv` here uses it too.
+- Python 3.13.2: `cf test <problem> --cpython`, and the stress-test helpers.
 
 ## Pieces
 

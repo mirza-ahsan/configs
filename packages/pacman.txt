@@ -32,7 +32,6 @@ gopls
 rustup
 ruff
 npm                      # node itself is part of Omarchy's base set (docs/05)
-pypy3                    # runs Codeforces solutions in the cf helper (docs/03)
 python-ipykernel
 python-jupyter-client
 python-pynvim

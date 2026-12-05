@@ -18,8 +18,9 @@ copy	home/.local/bin/cf	~/.local/bin/cf	Codeforces helper: fetch, test, submit, 
 copy	home/.config/systemd/user/cf-listen.socket	~/.config/systemd/user/cf-listen.socket	Receives problems from Competitive Companion; enable it (see the manual row)
 copy	home/.config/systemd/user/cf-listen.service	~/.config/systemd/user/cf-listen.service	Started by the socket, exits after 15 idle seconds
 copy	home/codeforces/.zed/tasks.json	~/codeforces/.zed/tasks.json	Zed tasks behind the space c keys; for another solutions folder set "root" (docs/03)
+copy	home/codeforces/ruff.toml	~/codeforces/ruff.toml	Flags syntax newer than the PyPy 3.10 that Codeforces runs
 copy	home/codeforces/README.md	~/codeforces/README.md	Cheat sheet
-manual	-	~/.config/cf/config.json	`systemctl --user daemon-reload && systemctl --user enable --now cf-listen.socket`, install Competitive Companion in the browser, `cf handle <name>` (docs/03)
+manual	-	~/.config/cf/config.json	Install PyPy 3.10 and Python 3.13.2, create the folder .venv, enable cf-listen.socket, install Competitive Companion, `cf handle <name>` (commands in docs/03)
 copy	home/.config/Code/User/settings.json	~/.config/Code/User/settings.json	No colorTheme key: Omarchy writes it (docs/03)
 copy	home/.config/nvim/lua/config/options.lua	~/.config/nvim/lua/config/options.lua	On top of Omarchy's LazyVim (docs/03)
 copy	home/.config/nvim/lua/config/keymaps.lua	~/.config/nvim/lua/config/keymaps.lua	

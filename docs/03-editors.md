@@ -91,13 +91,25 @@ with the samples saved. There is deliberately no template or boilerplate: all co
 | `space c p` | `cf pick 1200 dp` | open a random unsolved problem at a rating, optionally by tag |
 | | `cf handle <name>` | once; enables verdict popups and skips solved problems |
 
+The Python builds are the ones in the Codeforces language list: **PyPy 3.10 (7.3.15)**, the default for tests and
+the one to submit with, and **Python 3.13.2** (`cf test --cpython`, and the stress-test helpers). The distribution's
+`pypy3` is newer and `uv` only offers a later PyPy 3.10, so PyPy comes from its official tarball. Neither needs root.
+
 Set up after `deploy.sh`:
 
 ```bash
-sudo pacman -S --needed pypy3          # tests run with PyPy, like most Python submissions
+f=pypy3.10-v7.3.15-linux64.tar.bz2
+tmp=$(mktemp -d) && curl -L -o "$tmp/$f" "https://downloads.python.org/pypy/$f"
+echo "33c584e9a70a71afd0cb7dd8ba9996720b911b3b8ed0156aea298d4487ad22c3  $tmp/$f" | sha256sum -c &&
+  mkdir -p ~/.local/share/cf && tar -xjf "$tmp/$f" -C ~/.local/share/cf
+uv python install --no-bin 3.13.2
+uv venv --python ~/.local/share/cf/pypy3.10-v7.3.15-linux64/bin/pypy3 ~/codeforces/.venv
 systemctl --user daemon-reload && systemctl --user enable --now cf-listen.socket
 cf handle <your handle>
 ```
+
+When Codeforces changes its versions, update `PYPY` and `CPYTHON` at the top of `cf`, `target-version` in
+`home/codeforces/ruff.toml` and the commands above.
 
 Then install the [Competitive Companion](https://chromewebstore.google.com/detail/competitive-companion/cjnmckjndlpiamhfimnnjmnckgghkjbl)
 extension in the browser and pin it.
@@ -111,7 +123,9 @@ extension in the browser and pin it.
 - Submitting is copy and paste on purpose: Codeforces has no submit API and its pages block scripts. Only the
   public API is used, for verdicts and the problem list; no password is involved.
 - A hand-made file named like `71a.py` can be tested and submitted too; the problem is read from the name.
-- Interactive problems cannot be checked against samples; try them with `pypy3 <file>` in a terminal.
+- Interactive problems cannot be checked against samples; try them with `python <file>` in Zed's terminal, which
+  activates the folder's `.venv`.
+- The folder's `ruff.toml` targets 3.10, so the editor flags newer syntax.
 
 ## VS Code (`home/.config/Code/User/settings.json`)
 

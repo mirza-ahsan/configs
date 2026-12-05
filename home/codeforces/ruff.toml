@@ -1,0 +1,3 @@
+# Codeforces runs PyPy 3.10, so flag anything newer than that.
+extend = "~/.config/ruff/ruff.toml"
+target-version = "py310"
