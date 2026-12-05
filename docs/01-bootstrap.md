@@ -21,7 +21,7 @@ manager (`04`).
    to do, `copy`/`append`/`link` are changes, `manual` rows need a human decision.
 2. **Packages.** Follow the headers in `packages/pacman.txt` and `packages/aur.txt`. Remove anything the user does
    not want. Things the owner does not use from Omarchy's defaults: Obsidian (remove it) and the native Zoom client
-   (Zoom is a web app).
+   (Zoom is a web app). Also remove Fantasi, Flowtunes, Pi and the Game Vibes launcher (`08`).
 3. **Defaults.** `omarchy install terminal ghostty` and `omarchy default browser brave-origin`.
 4. **Deploy.** `./deploy.sh`. Existing files that differ are saved in `~/.configs-backup/<timestamp>/`.
 5. **Manual rows**, in this order:

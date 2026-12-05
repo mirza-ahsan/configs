@@ -17,9 +17,31 @@ Packages are listed in `packages/`. Roles on the original machine:
 | Video | VLC for every video type |
 | Chat | Discord through Vesktop (the `discord://` handler), WhatsApp as a web app |
 | Music | Spotify |
-| Agents | Claude Code (default agent), Codex, Pi |
+| Agents | Claude Code (default agent), Codex |
 | Zoom | **web app only**, never the native client |
 | Obsidian | removed |
+| Fantasi, Flowtunes, Pi, Game Vibes | removed (below) |
+
+## Removed Omarchy 4.6 extras
+
+Removed by the owner on 2026-12-05. Fantasi and Flowtunes make images and music with local models, and Omarchy offered
+no model that runs on the reference laptop (`omarchy models list`; RTX A1000, 4 GB).
+
+```bash
+sudo pacman -Rns fantasi flowtunes pi-coding-agent
+rm -f ~/.local/share/applications/"Game Vibes.desktop" ~/.local/share/applications/omarchy-agent-pi.desktop
+```
+
+Also deleted: `~/.pi` (Omarchy's default settings, theme and links only) and `~/Games/vibes` (only its bundled
+library file). Look inside both first on another machine, so nothing of the user's own goes.
+
+Game Vibes cannot be uninstalled on its own: its files belong to the `omarchy` and `omarchy-settings` packages. Only
+the launcher was removed, and it was left at that on purpose. Forcing it out would need `NoExtract` lines in
+`/etc/pacman.conf`, which Omarchy rewrites on a channel change or `omarchy refresh pacman`, and Hyprland's defaults
+require `default/hypr/apps/game-vibes.lua`. All this saves about 1.6 MB.
+
+A normal update does not reinstall the removed packages. `omarchy install preinstalls` brings Fantasi and Flowtunes
+back, along with the other default apps.
 
 ## Closing the browser really closes it
 

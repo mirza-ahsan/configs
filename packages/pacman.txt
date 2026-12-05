@@ -50,7 +50,7 @@ iw                       # channel flags for 5 GHz selection
 # Apps
 brave-origin-bin
 claude-desktop
-openai-codex             # Codex CLI (Claude Code and Pi are covered in docs/08)
+openai-codex             # Codex CLI (Claude Code is covered in docs/01)
 spotify
 foliate                  # EPUB reader
 impression               # USB / ISO writer

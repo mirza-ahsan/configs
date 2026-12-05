@@ -57,7 +57,7 @@ Reference: `python/uv-gpu-pyproject.example.toml`. Key points:
 - `go` + `gopls` (pacman), `rustup` (run `rustup default stable`; Neovim's config points rust-analyzer at
   `/usr/lib/rustup/bin/rust-analyzer`, the rustup proxy).
 - `node` (`nodejs`, in Omarchy's base set), `npm` and `gh` (`github-cli`) come from pacman. So do the coding tools
-  Omarchy 4.6 turned from mise tools into packages (`uv`, `playwright-cli`, `pi-coding-agent`).
+  Omarchy 4.6 turned from mise tools into packages (`uv`, `playwright-cli`; the owner removed `pi-coding-agent`, see `08`).
 
 ## mise: keep it installed
 
