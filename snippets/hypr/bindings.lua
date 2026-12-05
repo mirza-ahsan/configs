@@ -9,7 +9,7 @@ hl.unbind("SUPER + W")
 -- App shortcuts
 o.bind("SUPER + B", "Brave Origin", { launch = "brave-origin" })
 o.bind("SUPER + Z", "Zed", { launch = "zeditor" })
-o.bind("SUPER + E", "File manager", { omarchy = "nautilus" })
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
 o.bind("SUPER + W", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
 -- SUPER+G was Omarchy's "Toggle window grouping"; GitHub opens as a Brave Origin tab, not a web app
 hl.unbind("SUPER + G")
