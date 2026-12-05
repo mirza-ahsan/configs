@@ -306,7 +306,7 @@ def cmd_add(args):
     case_in, case_out = folder / f"c{number}.in", folder / f"c{number}.out"
     case_in.touch()
     case_out.touch()
-    open_in_zed(case_out, case_in)
+    open_in_zed(case_in, case_out)
     print(f"Added test c{number}: fill in the .in file (and .out if you know the answer), then save.")
 
 
