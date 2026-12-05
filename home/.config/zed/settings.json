@@ -148,7 +148,7 @@
     "show_menus": false
   },
   "tab_bar": {
-    "show": false
+    "show": true
   },
   "toolbar": {
     "quick_actions": false

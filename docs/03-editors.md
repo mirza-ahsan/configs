@@ -69,8 +69,8 @@ file containing an unused import, an undefined name and `def f(x: int) -> str: r
 
 ## Zed (`home/.config/zed`)
 
-- `settings.json`: Vim mode, relative line numbers, JetBrainsMono Nerd Font 20, AI disabled, quiet chrome (no
-  tab bar, minimap off, buttons hidden), `session.trust_all_worktrees`, format on save, per-language servers as
+- `settings.json`: Vim mode, relative line numbers, JetBrainsMono Nerd Font 20, AI disabled, file tabs shown, otherwise
+  quiet chrome (minimap off, buttons hidden), `session.trust_all_worktrees`, format on save, per-language servers as
   in the matrix above, pyrefly settings (default preset), auto-install of `charmed-icons`, `pyrefly`, `ruff`.
   The `theme` key is absent: the `omazed` package sets it when the Omarchy theme changes.
 - `keymap.json`: ctrl-shift-e toggles the right project dock, `g o` start of document, space-leader file finder,
