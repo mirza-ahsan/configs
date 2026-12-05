@@ -622,6 +622,13 @@ def handle_problem(data):
         del BATCHES[key]
 
 
+def finish_partial_batches():
+    for files in BATCHES.values():
+        open_in_zed(min(files, key=lambda f: f.stem))
+        notify("Contest partly fetched", f"{len(files)} problems saved")
+    BATCHES.clear()
+
+
 class Receiver(BaseHTTPRequestHandler):
     timeout = 5
 
@@ -639,7 +646,10 @@ class Receiver(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= 5_000_000:
                 return self.reply(413)
-            data = json.loads(self.rfile.read(length))
+            try:
+                data = json.loads(self.rfile.read(length))
+            except ValueError:
+                return self.reply(400)
             self.reply(200)
             handle_problem(data)
         except Exception as error:  # a bad request must not take the listener down
@@ -674,10 +684,13 @@ def cmd_listen(args):
     for server in servers:
         selector.register(server.socket, selectors.EVENT_READ, server)
     while True:
-        # Started by systemd on the first click: exit again after 15 quiet seconds.
-        ready = selector.select(timeout=15 if activated else None)
+        # Started by systemd on the first click: exit again after 15 quiet seconds,
+        # or 60 while the rest of a contest is still expected.
+        ready = selector.select(timeout=60 if BATCHES else 15 if activated else None)
         if not ready:
-            return
+            finish_partial_batches()
+            if activated:
+                return
         for key, _ in ready:
             key.data.handle_request()
 
