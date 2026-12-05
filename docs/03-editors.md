@@ -1,4 +1,4 @@
-# 03 — Editors: Neovim, Zed, VS Code
+# 03 — Editors: Neovim, Zed, VS Code (and Codeforces)
 
 One principle across all three: **one language server and one formatter per language, no duplicate
 diagnostics**, and **no theme settings** (Omarchy drives colors for every editor).
@@ -76,6 +76,42 @@ file containing an unused import, an undefined name and `def f(x: int) -> str: r
 - `keymap.json`: ctrl-shift-e toggles the right project dock, `g o` start of document, space-leader file finder,
   splits, format, rename, diagnostics, `- -` code actions, `K` hover.
 - Extensions install themselves from `auto_install_extensions`; list in `packages/zed-extensions.txt`.
+
+## Codeforces in Zed (`home/.local/bin/cf`, `home/codeforces`)
+
+Python only. Click the Competitive Companion button on a problem page and an **empty** solution file opens in Zed
+with the samples saved. There is deliberately no template or boilerplate: all code is written by hand.
+
+| Keys (vim normal mode) | Terminal | What it does |
+|---|---|---|
+| `space c t` | `cf test` | run every saved test; whitespace ignored, floats to 1e-6 |
+| `space c s` | `cf submit` | test, copy the code, open the submit page, notify the verdict |
+| `space c a` | `cf add` | add a test of your own |
+| `space c x` | `cf stress` | compare against a brute force on random inputs; you write both helper files |
+| `space c p` | `cf pick 1200 dp` | open a random unsolved problem at a rating, optionally by tag |
+| | `cf handle <name>` | once; enables verdict popups and skips solved problems |
+
+Set up after `deploy.sh`:
+
+```bash
+sudo pacman -S --needed pypy3          # tests run with PyPy, like most Python submissions
+systemctl --user daemon-reload && systemctl --user enable --now cf-listen.socket
+cf handle <your handle>
+```
+
+Then install the [Competitive Companion](https://chromewebstore.google.com/detail/competitive-companion/cjnmckjndlpiamhfimnnjmnckgghkjbl)
+extension in the browser and pin it.
+
+- Solutions live in `~/codeforces`. For another folder, add `"root": "<folder>"` to `~/.config/cf/config.json`
+  (that file also holds the handle, so it is not stored here) and put `.zed/tasks.json` in that folder.
+- The tasks are project-local, so they exist only when that folder is open in Zed. The keys are in the global
+  `keymap.json`.
+- Fetching uses socket activation on `127.0.0.1:27121`: nothing runs until the extension sends a problem, and the
+  receiver exits 15 seconds later. It refuses requests from web pages (Origin, Host and Content-Type checks).
+- Submitting is copy and paste on purpose: Codeforces has no submit API and its pages block scripts. Only the
+  public API is used, for verdicts and the problem list; no password is involved.
+- A hand-made file named like `71a.py` can be tested and submitted too; the problem is read from the name.
+- Interactive problems cannot be checked against samples; try them with `pypy3 <file>` in a terminal.
 
 ## VS Code (`home/.config/Code/User/settings.json`)
 

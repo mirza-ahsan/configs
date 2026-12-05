@@ -1,0 +1,9 @@
+[Unit]
+Description=Wait for problems sent by Competitive Companion
+
+[Socket]
+ListenStream=127.0.0.1:27121
+ListenStream=[::1]:27121
+
+[Install]
+WantedBy=sockets.target

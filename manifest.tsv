@@ -14,6 +14,12 @@ copy	home/.config/ghostty/config	~/.config/ghostty/config	Terminal behavior; col
 copy	home/.config/tmux/personal.conf	~/.config/tmux/personal.conf	Loaded only once ~/.config/tmux/tmux.conf sources it (see the manual row; docs/04)
 copy	home/.config/zed/settings.json	~/.config/zed/settings.json	No theme key: the omazed hook sets it (docs/03)
 copy	home/.config/zed/keymap.json	~/.config/zed/keymap.json	Vim keymap (docs/03)
+copy	home/.local/bin/cf	~/.local/bin/cf	Codeforces helper: fetch, test, submit, stress, pick (docs/03)
+copy	home/.config/systemd/user/cf-listen.socket	~/.config/systemd/user/cf-listen.socket	Receives problems from Competitive Companion; enable it (see the manual row)
+copy	home/.config/systemd/user/cf-listen.service	~/.config/systemd/user/cf-listen.service	Started by the socket, exits after 15 idle seconds
+copy	home/codeforces/.zed/tasks.json	~/codeforces/.zed/tasks.json	Zed tasks behind the space c keys; for another solutions folder set "root" (docs/03)
+copy	home/codeforces/README.md	~/codeforces/README.md	Cheat sheet
+manual	-	~/.config/cf/config.json	`systemctl --user daemon-reload && systemctl --user enable --now cf-listen.socket`, install Competitive Companion in the browser, `cf handle <name>` (docs/03)
 copy	home/.config/Code/User/settings.json	~/.config/Code/User/settings.json	No colorTheme key: Omarchy writes it (docs/03)
 copy	home/.config/nvim/lua/config/options.lua	~/.config/nvim/lua/config/options.lua	On top of Omarchy's LazyVim (docs/03)
 copy	home/.config/nvim/lua/config/keymaps.lua	~/.config/nvim/lua/config/keymaps.lua	

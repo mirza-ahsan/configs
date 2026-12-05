@@ -1,0 +1,49 @@
+// Codeforces tasks. Keys are in ~/.config/zed/keymap.json (space c ...).
+[
+  {
+    "label": "cf: test",
+    "command": "$HOME/.local/bin/cf",
+    "args": ["test", "$ZED_FILE"],
+    "save": "all",
+    "reveal": "no_focus",
+    "allow_concurrent_runs": true,
+    "use_new_terminal": false,
+    "show_command": false,
+    "show_summary": false
+  },
+  {
+    "label": "cf: submit",
+    "command": "$HOME/.local/bin/cf",
+    "args": ["submit", "$ZED_FILE"],
+    "save": "all",
+    "allow_concurrent_runs": true,
+    "show_command": false,
+    "show_summary": false
+  },
+  {
+    "label": "cf: add test",
+    "command": "$HOME/.local/bin/cf",
+    "args": ["add", "$ZED_FILE"],
+    "save": "all",
+    "reveal": "no_focus",
+    "show_command": false,
+    "show_summary": false
+  },
+  {
+    "label": "cf: stress",
+    "command": "$HOME/.local/bin/cf",
+    "args": ["stress", "$ZED_FILE"],
+    "save": "all",
+    "allow_concurrent_runs": true,
+    "show_command": false,
+    "show_summary": false
+  },
+  {
+    "label": "cf: pick problem",
+    "command": "$HOME/.local/bin/cf",
+    "args": ["pick"],
+    "allow_concurrent_runs": true,
+    "show_command": false,
+    "show_summary": false
+  }
+]

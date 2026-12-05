@@ -1,0 +1,5 @@
+[Unit]
+Description=Save a problem sent by Competitive Companion, then exit
+
+[Service]
+ExecStart=%h/.local/bin/cf listen

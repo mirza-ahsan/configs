@@ -1,0 +1,688 @@
+#!/usr/bin/python3
+"""cf: a small Codeforces workflow for Zed. Run `cf -h` for the commands."""
+
+import argparse
+import json
+import os
+import random
+import re
+import selectors
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+CONFIG = Path.home() / ".config/cf/config.json"
+CACHE = Path.home() / ".cache/cf/problems.json"
+PORT = 27121
+API = "https://codeforces.com/api/"
+
+
+def config():
+    try:
+        return json.loads(CONFIG.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+# Where solutions live: $CF_ROOT, else "root" in the config file, else ~/codeforces.
+ROOT = Path(os.environ.get("CF_ROOT") or config().get("root") or "~/codeforces").expanduser()
+
+TTY = sys.stdout.isatty()
+
+
+def paint(code, text):
+    return f"\033[{code}m{text}\033[0m" if TTY else text
+
+
+def green(t):
+    return paint("32;1", t)
+
+
+def red(t):
+    return paint("31;1", t)
+
+
+def yellow(t):
+    return paint("33;1", t)
+
+
+def dim(t):
+    return paint("2", t)
+
+
+def die(message):
+    sys.exit(red(message))
+
+
+# ---------------------------------------------------------------- problems
+
+
+def parse_url(url):
+    """Return (contest, index, kind) for a Codeforces problem URL, else None."""
+    parts = urllib.parse.urlparse(url)
+    if not (parts.hostname or "").endswith("codeforces.com"):
+        return None
+    path = parts.path
+    patterns = [
+        (r"/problemset/problem/(\d+)/([A-Za-z]\d?)/?$", "problemset"),
+        (r"/contest/(\d+)/problem/([A-Za-z]\d?)/?$", "contest"),
+        (r"/gym/(\d+)/problem/([A-Za-z]\d?)/?$", "gym"),
+    ]
+    for pattern, kind in patterns:
+        match = re.search(pattern, path)
+        if match:
+            return int(match[1]), match[2].upper(), kind
+    return None
+
+
+def stem_for(contest, index):
+    return f"{contest}{index.lower()}"
+
+
+def tests_dir(stem):
+    return ROOT / "tests" / stem
+
+
+def load_meta(stem):
+    """Metadata saved at fetch time; guessed from the file name for hand-made files."""
+    try:
+        return json.loads((tests_dir(stem) / "meta.json").read_text())
+    except (OSError, ValueError):
+        pass
+    match = re.fullmatch(r"(\d+)([a-z]\d?)", stem)
+    if not match:
+        return {}
+    contest, index = int(match[1]), match[2].upper()
+    return {
+        "contest": contest,
+        "index": index,
+        "kind": "problemset",
+        "url": f"https://codeforces.com/problemset/problem/{contest}/{index}",
+    }
+
+
+def create_solution(stem):
+    ROOT.mkdir(parents=True, exist_ok=True)
+    solution = ROOT / f"{stem}.py"
+    solution.touch(exist_ok=True)
+    return solution
+
+
+def open_in_zed(*files):
+    # Started through uwsm/systemd-run so Zed is never a child of the short-lived listener.
+    launcher = ["uwsm-app", "--"] if shutil.which("uwsm-app") else ["systemd-run", "--user", "--collect"]
+    command = launcher + ["zeditor", str(ROOT)] + [str(f) for f in files]
+    subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def notify(title, body="", urgency="normal"):
+    if shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-a", "Codeforces", "-u", urgency, title, body], check=False)
+
+
+def target(argument):
+    """The solution file to work on: the argument, else the newest .py in the folder."""
+    if argument:
+        path = Path(argument).expanduser()
+        if not path.exists():
+            path = ROOT / (argument if argument.endswith(".py") else argument.lower() + ".py")
+        if not path.exists():
+            die(f"No such solution: {argument}")
+        path = path.resolve()
+    else:
+        files = list(ROOT.glob("*.py"))
+        if not files:
+            die(f"No solutions in {ROOT}")
+        path = max(files, key=lambda f: f.stat().st_mtime)
+    if path.suffix != ".py" or path.parent.name == "stress":
+        die(f"{path.name} is not a solution file. Switch to your solution tab first.")
+    return path
+
+
+# ---------------------------------------------------------------- running tests
+
+
+def interpreter(use_cpython=False):
+    pypy = shutil.which("pypy3")
+    if pypy and not use_cpython:
+        return pypy, "PyPy"
+    return "/usr/bin/python3", "CPython"
+
+
+def execute(command, data, timeout, cwd):
+    """Return (stdout, stderr, returncode or None on timeout, seconds)."""
+    start = time.perf_counter()
+    try:
+        done = subprocess.run(
+            command, input=data, capture_output=True, text=True, errors="replace", timeout=timeout, cwd=cwd
+        )
+    except subprocess.TimeoutExpired as error:
+        out = error.stdout or b""
+        out = out.decode(errors="replace") if isinstance(out, bytes) else out
+        return out, "", None, time.perf_counter() - start
+    return done.stdout, done.stderr, done.returncode, time.perf_counter() - start
+
+
+def same_output(got, expected):
+    """Compare token by token: whitespace is ignored, YES/NO any case, floats to 1e-6."""
+    a, b = got.split(), expected.split()
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if x == y or (y.lower() in ("yes", "no") and x.lower() == y.lower()):
+            continue
+        if "." in y:
+            try:
+                if abs(float(x) - float(y)) <= 1e-6 * max(1.0, abs(float(y))):
+                    continue
+            except ValueError:
+                pass
+        return False
+    return True
+
+
+def block(title, text, limit=30):
+    lines = text.rstrip("\n").split("\n")
+    print(dim(f"  ── {title}"))
+    for line in lines[:limit]:
+        print("  " + line[:200])
+    if len(lines) > limit:
+        print(dim(f"  … {len(lines) - limit} more lines"))
+
+
+def test_order(path):
+    custom = path.stem.startswith("c")
+    digits = re.sub(r"\D", "", path.stem)
+    return custom, int(digits or 0)
+
+
+def run_tests(solution, use_cpython=False):
+    """Run every saved test. Returns True if none failed, None if there was nothing to run."""
+    stem = solution.stem
+    meta = load_meta(stem)
+    inputs = sorted(tests_dir(stem).glob("*.in"), key=test_order)
+    inputs = [f for f in inputs if f.read_text().strip()]
+    binary, label = interpreter(use_cpython)
+    limit = meta.get("timeLimit", 2000) / 1000
+    title = meta.get("name", stem)
+    print(f"{paint('1', title)}  {dim(f'{label} · limit {limit:g}s')}")
+    if meta.get("interactive"):
+        print(yellow("Interactive problem: samples cannot be checked. Try it with pypy3 in a terminal."))
+        return None
+    if not inputs:
+        print(yellow("No tests yet. Fetch the problem with Competitive Companion, or use `cf: add test`."))
+        return None
+
+    passed = failed = unchecked = 0
+    for case in inputs:
+        data = case.read_text()
+        answer = case.with_suffix(".out")
+        expected = answer.read_text() if answer.exists() else ""
+        name = f"Test {case.stem}"
+        out, err, code, seconds = execute([binary, str(solution)], data, max(limit * 3, 5), solution.parent)
+        timing = dim(f"{seconds * 1000:.0f} ms")
+        if code is None:
+            problem = "time limit exceeded (stopped)"
+        elif code != 0:
+            problem = f"runtime error (exit {code})"
+        elif not expected.strip():
+            problem = None
+        elif not same_output(out, expected):
+            problem = "wrong answer"
+        elif seconds > limit:
+            problem = "correct but over the time limit"
+        else:
+            problem = ""
+
+        if problem == "":
+            passed += 1
+            print(f"{green(f'✓ {name}')}  {timing}")
+        elif problem is None:
+            unchecked += 1
+            print(f"{yellow(f'• {name}  no expected output, showing yours')}  {timing}")
+            block("input", data)
+            block("your output", out)
+        else:
+            failed += 1
+            print(f"{red(f'✗ {name}  {problem}')}  {timing}")
+            block("input", data)
+            if expected.strip():
+                block("expected", expected)
+            block("your output", out)
+        if err.strip():
+            block("stderr", "\n".join(err.rstrip().split("\n")[-30:]))
+
+    summary = f"{passed} passed, {failed} failed" + (f", {unchecked} unchecked" if unchecked else "")
+    print()
+    print(red(summary) if failed else green(summary))
+    return failed == 0
+
+
+# ---------------------------------------------------------------- commands
+
+
+def cmd_test(args):
+    result = run_tests(target(args.file), args.cpython)
+    sys.exit(1 if result is False else 0)
+
+
+def cmd_add(args):
+    solution = target(args.file)
+    folder = tests_dir(solution.stem)
+    folder.mkdir(parents=True, exist_ok=True)
+    number = 1
+    while (folder / f"c{number}.in").exists():
+        number += 1
+    case_in, case_out = folder / f"c{number}.in", folder / f"c{number}.out"
+    case_in.touch()
+    case_out.touch()
+    open_in_zed(case_out, case_in)
+    print(f"Added test c{number}: fill in the .in file (and .out if you know the answer), then save.")
+
+
+def submit_url(meta):
+    contest, index = meta["contest"], meta["index"]
+    kind = meta.get("kind", "problemset")
+    if kind == "contest":
+        return f"https://codeforces.com/contest/{contest}/submit/{index}"
+    if kind == "gym":
+        return f"https://codeforces.com/gym/{contest}/submit/{index}"
+    return f"https://codeforces.com/problemset/submit/{contest}/{index}"
+
+
+def cmd_submit(args):
+    solution = target(args.file)
+    meta = load_meta(solution.stem)
+    if "contest" not in meta:
+        die(f"I don't know which problem {solution.name} is. Name it like 4a.py, or fetch it.")
+    if run_tests(solution) is False:
+        if input(yellow("\nTests are failing. Submit anyway? [y/N] ")).strip().lower() != "y":
+            sys.exit(1)
+    if not shutil.which("wl-copy"):
+        die("wl-copy is missing, cannot copy the code.")
+    subprocess.run(["wl-copy"], input=solution.read_bytes(), check=True)
+    url = submit_url(meta)
+    handle = config().get("handle")
+    if handle:
+        script = os.path.realpath(__file__)
+        watcher = ["systemd-run", "--user", "--collect", "--quiet", script, "watch"]
+        watcher += [str(meta["contest"]), meta["index"], str(int(time.time()))]
+        subprocess.run(watcher, check=False)
+    subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(f"\nCode copied. Paste it on the submit page (language: PyPy 3).\n{dim(url)}")
+    if handle:
+        print(dim(f"Watching {handle}'s submissions; the verdict will pop up."))
+    else:
+        print(dim("Set `cf handle YOUR_HANDLE` once to get verdict popups."))
+
+
+# ---------------------------------------------------------------- Codeforces API
+
+
+def api(method, **params):
+    url = API + method + ("?" + urllib.parse.urlencode(params) if params else "")
+    request = urllib.request.Request(url, headers={"User-Agent": "cf-cli"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            body = json.load(response)
+    except urllib.error.HTTPError as error:
+        try:
+            body = json.load(error)
+        except ValueError:
+            raise OSError(f"Codeforces returned HTTP {error.code}") from None
+    if body.get("status") != "OK":
+        raise OSError(body.get("comment", "Codeforces API error"))
+    return body["result"]
+
+
+def cmd_handle(args):
+    if not args.name:
+        print(config().get("handle") or "No handle set.")
+        return
+    try:
+        user = api("user.info", handles=args.name)[0]
+    except OSError as error:
+        die(str(error))
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG.write_text(json.dumps({**config(), "handle": user["handle"]}, indent=2) + "\n")
+    print(green(f"Saved {user['handle']}") + f"  rating {user.get('rating', 'unrated')}")
+
+
+VERDICTS = {
+    "OK": "Accepted",
+    "WRONG_ANSWER": "Wrong answer",
+    "TIME_LIMIT_EXCEEDED": "Time limit exceeded",
+    "MEMORY_LIMIT_EXCEEDED": "Memory limit exceeded",
+    "RUNTIME_ERROR": "Runtime error",
+    "COMPILATION_ERROR": "Compilation error",
+    "IDLENESS_LIMIT_EXCEEDED": "Idleness limit exceeded",
+}
+
+
+def describe(submission):
+    verdict = submission["verdict"]
+    problem = submission["problem"]
+    text = VERDICTS.get(verdict, verdict.replace("_", " ").capitalize())
+    if verdict == "OK" and submission.get("testset") == "PRETESTS":
+        text = "Pretests passed"
+    elif verdict not in ("OK", "COMPILATION_ERROR"):
+        text += f" on test {submission.get('passedTestCount', 0) + 1}"
+    detail = f"{problem['index']}. {problem['name']}"
+    memory = submission.get("memoryConsumedBytes", 0) / 1024 / 1024
+    detail += f"\n{submission.get('timeConsumedMillis', 0)} ms · {memory:.0f} MB"
+    return text, detail
+
+
+def cmd_watch(args):
+    handle = config().get("handle")
+    if not handle:
+        die("No handle set.")
+    started = time.time()
+    seen = False
+    while time.time() - started < (1800 if seen else 600):
+        time.sleep(4)
+        try:
+            recent = api("user.status", handle=handle, **{"from": 1, "count": 10})
+        except (OSError, ValueError) as error:
+            print(error)
+            continue
+        for submission in recent:
+            problem = submission["problem"]
+            if (problem.get("contestId"), problem.get("index")) != (args.contest, args.index):
+                continue
+            if submission["creationTimeSeconds"] < args.since - 30:
+                continue
+            seen = True
+            if submission.get("verdict") in (None, "TESTING"):
+                break
+            title, detail = describe(submission)
+            good = submission["verdict"] == "OK"
+            notify(("✓ " if good else "✗ ") + title, detail, "normal" if good else "critical")
+            return
+    if seen:
+        notify("Still testing", "Check the verdict on Codeforces.")
+
+
+def problemset():
+    if not CACHE.exists() or time.time() - CACHE.stat().st_mtime > 86400:
+        print(dim("Downloading the problem list…"), flush=True)
+        try:
+            problems = api("problemset.problems")["problems"]
+        except (OSError, ValueError) as error:
+            if not CACHE.exists():
+                die(str(error))
+        else:
+            CACHE.parent.mkdir(parents=True, exist_ok=True)
+            CACHE.write_text(json.dumps(problems))
+    return json.loads(CACHE.read_text())
+
+
+def solved_problems():
+    """(contest, index) pairs already accepted, plus everything you have a file for."""
+    done = set()
+    for path in ROOT.glob("*.py"):
+        match = re.fullmatch(r"(\d+)([a-z]\d?)", path.stem)
+        if match:
+            done.add((int(match[1]), match[2].upper()))
+    handle = config().get("handle")
+    if handle:
+        try:
+            for s in api("user.status", handle=handle):
+                if s.get("verdict") == "OK":
+                    done.add((s["problem"].get("contestId"), s["problem"].get("index")))
+        except (OSError, ValueError) as error:
+            print(yellow(f"Could not read your submissions: {error}"))
+    else:
+        print(dim("No handle set, so only problems you have a file for are skipped."))
+    return done
+
+
+def cmd_pick(args):
+    rating, tags = args.rating, args.tags
+    if rating is None:
+        words = input("Rating (e.g. 900), then optional tags (e.g. 1200 dp): ").split()
+        if not words or not words[0].isdigit():
+            die("Need a rating.")
+        rating, tags = int(words[0]), [" ".join(words[1:])] if words[1:] else []
+    problems = problemset()
+    done = solved_problems()
+    pool = [
+        p
+        for p in problems
+        if p.get("rating") == rating
+        and "contestId" in p
+        and "*special" not in p["tags"]
+        and all(tag in p["tags"] for tag in tags)
+        and (p["contestId"], p["index"]) not in done
+    ]
+    if not pool:
+        die("Nothing unsolved matches. Ratings go in steps of 100; tags are Codeforces tag names.")
+    modern = [p for p in pool if p["contestId"] >= 1000]
+    choice = random.choice(modern or pool)
+    code = f"{choice['contestId']}{choice['index']}"
+    url = f"https://codeforces.com/problemset/problem/{choice['contestId']}/{choice['index']}"
+    print(green(f"{code}  {choice['name']}") + dim(f"  ({len(pool)} unsolved)"))
+    print(dim(url))
+    print("Click the Competitive Companion button on the page to start.")
+    subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+# ---------------------------------------------------------------- stress testing
+
+
+def cmd_stress(args):
+    solution = target(args.file)
+    stem = solution.stem
+    folder = ROOT / "stress"
+    folder.mkdir(parents=True, exist_ok=True)
+    generator, brute = folder / f"{stem}_gen.py", folder / f"{stem}_brute.py"
+    for path in (generator, brute):
+        path.touch(exist_ok=True)
+    if not all(p.read_text().strip() for p in (generator, brute)):
+        open_in_zed(brute, generator)
+        print("Write both files (opened in Zed), then switch back to your solution and stress again.")
+        print(f"  {generator.name}: prints a random small input (sys.argv[1] = run number, use as seed)")
+        print(f"  {brute.name}: a slow but surely correct solution, same input and output format")
+        return
+    # CPython here: for thousands of tiny runs it starts faster than PyPy.
+    python = "/usr/bin/python3"
+    limit = max(load_meta(stem).get("timeLimit", 2000) / 1000 * 3, 5)
+    for seed in range(1, args.count + 1):
+        data, err, code, _ = execute([python, str(generator), str(seed)], "", 10, folder)
+        if code != 0:
+            die(f"Generator failed on seed {seed}:\n{err}")
+        expected, err, code, _ = execute([python, str(brute)], data, 30, folder)
+        if code != 0:
+            die(f"Brute force failed or timed out on seed {seed}:\n{err}\nInput:\n{data}")
+        out, err, code, _ = execute([python, str(solution)], data, limit, solution.parent)
+        if code == 0 and same_output(out, expected):
+            if seed % 25 == 0:
+                print(dim(f"{seed} tests agree"), flush=True)
+            continue
+        reason = "timed out" if code is None else "crashed" if code else "gave a different answer"
+        print(red(f"✗ Seed {seed}: your solution {reason}"))
+        block("input", data)
+        block("brute force", expected)
+        block("yours", out)
+        if err.strip():
+            block("stderr", err)
+        cases = tests_dir(stem)
+        cases.mkdir(parents=True, exist_ok=True)
+        number = 1
+        while (cases / f"c{number}.in").exists():
+            number += 1
+        (cases / f"c{number}.in").write_text(data)
+        (cases / f"c{number}.out").write_text(expected)
+        print(f"Saved as test c{number}, so `cf: test` now includes it.")
+        sys.exit(1)
+    print(green(f"All {args.count} random tests agree."))
+
+
+# ---------------------------------------------------------------- Competitive Companion listener
+
+
+def save_problem(data):
+    """Write the solution file and samples for one fetched problem."""
+    url = str(data.get("url", ""))
+    parsed = parse_url(url)
+    if parsed:
+        contest, index, kind = parsed
+        stem = stem_for(contest, index)
+        meta = {"contest": contest, "index": index, "kind": kind}
+    else:
+        stem = re.sub(r"[^a-z0-9]+", "-", str(data.get("name", "")).lower()).strip("-")[:60]
+        meta = {}
+        if not stem:
+            raise ValueError("problem has no usable name")
+    tests = data.get("tests", [])
+    pairs = [(str(t["input"]), str(t["output"])) for t in tests]
+    meta.update(
+        name=str(data.get("name", stem)),
+        url=url,
+        timeLimit=int(data.get("timeLimit", 2000)),
+        memoryLimit=int(data.get("memoryLimit", 256)),
+        interactive=bool(data.get("interactive", False)),
+    )
+    folder = tests_dir(stem)
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.iterdir():
+        if re.fullmatch(r"\d+\.(in|out)", old.name):
+            old.unlink()
+    for number, (given, expected) in enumerate(pairs, 1):
+        (folder / f"{number}.in").write_text(given)
+        (folder / f"{number}.out").write_text(expected)
+    (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    return create_solution(stem), meta, len(pairs)
+
+
+BATCHES = {}
+
+
+def handle_problem(data):
+    solution, meta, count = save_problem(data)
+    batch = data.get("batch") or {}
+    size = int(batch.get("size", 1))
+    if size <= 1:
+        open_in_zed(solution)
+        notify(meta["name"], f"{count} sample test{'s' if count != 1 else ''} saved · {solution.name}")
+        return
+    # A whole contest arrives as many requests: open only the first problem, once all are in.
+    key = str(batch.get("id"))
+    files = BATCHES.setdefault(key, [])
+    files.append(solution)
+    if len(files) >= size:
+        open_in_zed(min(files, key=lambda f: f.stem))
+        notify("Contest fetched", f"{size} problems saved")
+        del BATCHES[key]
+
+
+class Receiver(BaseHTTPRequestHandler):
+    timeout = 5
+
+    def do_POST(self):
+        # Only the extension may post. Web pages carry an http(s) Origin, and cannot send JSON
+        # cross-origin without a preflight, which this server never approves.
+        origin = self.headers.get("Origin", "")
+        host = self.headers.get("Host", "").rsplit(":", 1)[0]
+        kind = self.headers.get("Content-Type", "")
+        if origin.startswith("http") or host not in ("localhost", "127.0.0.1", "[::1]"):
+            return self.reply(403)
+        if not kind.startswith("application/json"):
+            return self.reply(415)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length <= 5_000_000:
+                return self.reply(413)
+            data = json.loads(self.rfile.read(length))
+            self.reply(200)
+            handle_problem(data)
+        except Exception as error:  # a bad request must not take the listener down
+            print(f"could not save problem: {error!r}", flush=True)
+            notify("Could not save that problem", str(error), "critical")
+
+    def reply(self, status):
+        self.send_response(status)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+class Prebound(HTTPServer):
+    def __init__(self, sock):
+        super().__init__(("127.0.0.1", PORT), Receiver, bind_and_activate=False)
+        self.socket.close()
+        self.socket = sock
+
+
+def cmd_listen(args):
+    activated = os.environ.get("LISTEN_PID") == str(os.getpid())
+    if activated:
+        count = int(os.environ.get("LISTEN_FDS", 0))
+        servers = [Prebound(socket.socket(fileno=3 + n)) for n in range(count)]
+    else:
+        servers = [HTTPServer(("127.0.0.1", PORT), Receiver)]
+        print(f"Listening on port {PORT}")
+    selector = selectors.DefaultSelector()
+    for server in servers:
+        selector.register(server.socket, selectors.EVENT_READ, server)
+    while True:
+        # Started by systemd on the first click: exit again after 15 quiet seconds.
+        ready = selector.select(timeout=15 if activated else None)
+        if not ready:
+            return
+        for key, _ in ready:
+            key.data.handle_request()
+
+
+# ---------------------------------------------------------------- entry point
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="cf", description="Codeforces workflow")
+    commands = parser.add_subparsers(dest="command", metavar="command")
+
+    def add(name, func, help_text=None):
+        # Commands without help text are internal and stay out of `cf -h`.
+        sub = commands.add_parser(name, **({"help": help_text} if help_text else {}))
+        sub.set_defaults(func=func)
+        return sub
+
+    sub = add("test", cmd_test, "run the saved tests")
+    sub.add_argument("file", nargs="?")
+    sub.add_argument("--cpython", action="store_true", help="use CPython instead of PyPy")
+    add("submit", cmd_submit, "test, copy the code, open the submit page").add_argument("file", nargs="?")
+    add("add", cmd_add, "add your own test case").add_argument("file", nargs="?")
+    sub = add("stress", cmd_stress, "compare against a brute force on random inputs")
+    sub.add_argument("file", nargs="?")
+    sub.add_argument("-n", "--count", type=int, default=500)
+    sub = add("pick", cmd_pick, "open a random unsolved problem, e.g. cf pick 1200 dp")
+    sub.add_argument("rating", nargs="?", type=int)
+    sub.add_argument("tags", nargs="*")
+    add("handle", cmd_handle, "save your Codeforces handle").add_argument("name", nargs="?")
+    sub = add("watch", cmd_watch)  # started by submit
+    sub.add_argument("contest", type=int)
+    sub.add_argument("index")
+    sub.add_argument("since", type=int)
+    add("listen", cmd_listen)  # started by cf-listen.socket
+
+    args = parser.parse_args()
+    if not hasattr(args, "func"):
+        parser.print_help()
+        return
+    try:
+        args.func(args)
+    except (KeyboardInterrupt, EOFError):
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()
