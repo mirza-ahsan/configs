@@ -138,6 +138,8 @@ text-size command.
   hidden. 4.6 sends its own User-Agent, so no workaround is needed.
 - Themes: never edit colors here. `omarchy theme set <name>` changes everything, including Zed (`omazed`
   hook in `~/.config/omarchy/hooks/theme-set.d/omazed`), VS Code and Neovim (hot reload).
-- Extra menu entries: `~/.config/omarchy/extensions/omarchy-menu.jsonc` (unused by the owner).
+- Menu: `~/.config/omarchy/extensions/omarchy-menu.jsonc` hides Install menu entries the owner does not use (whole
+  Service, AI, Gaming and Windows sections, plus unwanted browsers, editors, terminals and language setups). Nothing is
+  deleted; remove a line to bring an entry back.
 - Night light: `~/.config/hypr/hyprsunset.conf` is Omarchy's default.
 - Boot menu look: `docs/06-system-tweaks.md`.

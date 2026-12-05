@@ -34,6 +34,7 @@ link	~/.config/omarchy/plugins/aztrek.hotspot/bin/omarchy-hotspot	~/.local/bin/o
 copy	home/.local/share/limine-theme/build.py	~/.local/share/limine-theme/build.py	Boot menu colors and wallpapers from the current Omarchy theme (docs/06)
 copy	home/.local/share/limine-theme/apply.py	~/.local/share/limine-theme/apply.py	Root step that installs what build.py made (docs/06)
 manual	-	/boot/limine.conf	Optional, Limine only: run build.py, then apply.py as root; confirm with the user first (docs/06)
+copy	home/.config/omarchy/extensions/omarchy-menu.jsonc	~/.config/omarchy/extensions/omarchy-menu.jsonc	Hides unused Install menu entries; edit to taste (docs/02)
 manual	-	~/.config/omarchy/shell.toml	Set [font] base-size for the display (16 on the 3840x2400 14" panel); docs/02
 manual	-	~/.config/omarchy/shell.json	Add {"id":"aztrek.hotspot"} to bar.layout.right, then `omarchy plugin enable aztrek.hotspot` (docs/07); set Celsius on omarchy.weather and omarchy.elsewhen (docs/02)
 manual	-	~/.config/systemd/user/omarchy-browser-prewarm.service	Stop the browser running hidden: `systemctl --user stop` then `mask omarchy-browser-prewarm.service` (docs/08)
