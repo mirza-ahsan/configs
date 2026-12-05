@@ -36,6 +36,7 @@ python-ipykernel
 python-jupyter-client
 python-pynvim
 python-cairosvg
+python-pillow            # boot menu wallpapers (limine-theme/build.py, docs/06)
 
 # Git
 git-lfs
