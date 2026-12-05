@@ -28,32 +28,40 @@ This section applies to Limine installs. New Omarchy 4.6 UEFI installs use syste
 Omarchy generates `/boot/limine.conf` (root only); boot entries come from limine-entry-tool and
 limine-snapper-sync. Only edit the **header** (the lines before the first entry, a line starting with `/`), and make
 a backup first (`sudo cp /boot/limine.conf /boot/limine.conf.bak`). `omarchy refresh limine` replaces the whole file
-with Omarchy's default (`timeout: 1`, `default_entry: 2`) and rebuilds the Linux entries, so repeat these edits and
-re-add the Windows entry after running it.
+with Omarchy's default (`timeout: 1`, `default_entry: 2`) and rebuilds the Linux entries, so redo the look, `timeout`,
+`default_entry` and the Windows entry after running it.
 
-Header options the owner uses:
+### Look: colors and wallpapers from the Omarchy theme
 
-```
-timeout: no                       # no countdown: the menu waits until a key is pressed (default entry is preselected)
-term_font_scale: 3x3              # readable on a 3840x2400 panel; 4x4 is bigger but not sharper (scaled 8x16 bitmap font)
-wallpaper: boot():/limine-wallpaper.jpg
-wallpaper_style: stretched
-term_margin: 0                    # otherwise Limine leaves an untinted 64 px frame around the wallpaper
-term_margin_gradient: 0
-term_background: 601a1b26         # TTRRGGBB: first byte is transparency, tints the wallpaper so text stays readable
-backdrop: 1a1b26
-```
-
-Keep the `default_entry` line and all entries untouched. The wallpaper must be a **baseline JPEG** (or PNG) on
-the ESP, matching the panel aspect ratio. Make it from any image, for example for a 16:10 panel:
+Omarchy's theme switch does not touch `limine.conf`, so two scripts in `~/.local/share/limine-theme/` carry the
+current theme over (needs `python-pillow`):
 
 ```bash
-magick input.jpg -gravity center -crop 1728x1080+0+0 +repage -strip -interlace None \
-  -sampling-factor 4:2:0 -quality 92 /tmp/limine-wallpaper.jpg
-sudo cp /tmp/limine-wallpaper.jpg /boot/limine-wallpaper.jpg
+cd ~/.local/share/limine-theme
+python3 -I build.py                       # as the user: every still wallpaper of the current theme, into ./out
+python3 -I build.py 1-on-pole 3-climb     # or only some of them
+pkexec python3 -I "$PWD/apply.py"         # root: copies them to /boot/limine-theme and rewrites the look settings
 ```
 
-A mistake here only affects the boot menu look; the entries still boot. Changes show on the next reboot.
+The owner's choice (theme Solitude): `build.py 1-on-pole 2-wreakage 3-climb`. Run both again after changing the
+desktop theme, if the boot menu should follow.
+
+- `build.py` crops each picture to 2560x1600 (16:10), shades it in the middle and along the top and bottom, and saves
+  a **baseline JPEG** (Limine also takes PNG, BMP and QOI). Limine centers the menu, which is why the middle is shaded.
+- Several `wallpaper:` lines make Limine pick **one at random on each boot**.
+- Colors come from the theme's `colors.toml`. `term_font_scale: 3x3` (readable on a 3840x2400 panel; 4x4 is bigger
+  but not sharper, a scaled 8x16 bitmap font), `term_margin: 0` (otherwise an untinted 64 px frame surrounds the
+  picture) and `term_background: c0<theme background>` (TTRRGGBB, first byte is transparency). Screen shape and text
+  scale are MACHINE-SPECIFIC: edit them in `build.py`.
+- `apply.py` changes only the look settings. It refuses to write if the boot entries, `timeout`, `quiet`,
+  `default_entry`, the title or `hash_mismatch_panic` would change, and keeps a copy of the previous file in
+  `/var/backups/limine/` and at `/boot/limine.conf.pre-theme`.
+- The owner uses `timeout: no`: no countdown, the menu waits for a key with the default entry preselected. Set it
+  by hand in the header; the scripts leave it as it is.
+
+If the menu looks wrong, the entries still boot. To go back, copy a backup over `/boot/limine.conf`, then run
+`sudo limine-snapper-sync`, because an old copy also holds an old snapshot list. Changes show on the next reboot. To
+preview without rebooting, boot `/usr/share/limine/BOOTX64.EFI` with a copy of the config in QEMU with OVMF.
 
 ### Boot order: Windows first, Omarchy still the default
 
