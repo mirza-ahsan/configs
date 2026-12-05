@@ -2,12 +2,34 @@
 
 Everything here is machine-level. The repo cannot apply it automatically, and each item is optional.
 
+## Updates
+
+`omarchy update` runs package upgrades, then migrations, and stops at the first migration that fails; everything
+after it stays pending even though the new packages are installed. Do not reboot in that state. `omarchy-migrate
+--pending` lists what is left; fix the cause and run `omarchy update` again. Keep mise installed (`05`).
+
+The update takes a Btrfs snapshot first; it appears in the boot menu under Snapshots.
+
+## Boot splash and login screen (4.6)
+
+Omarchy 4.6 draws the disk password prompt with its own splash (initramfs hook `omarchy-splash`) instead of
+Plymouth, and greetd replaces SDDM, carrying over autologin from `/etc/sddm.conf.d/autologin.conf`
+(`omarchy system login` manages it). On the reference Intel + NVIDIA laptop the upgrade booted normally.
+
+If the splash hangs or stays black: at the boot menu highlight `linux-omarchy`, press `e`, add `plymouth.enable=0`
+to the **end of the `cmdline:` line** (keep the rest), and press `F10` for a text prompt. Or boot the snapshot from
+before the upgrade.
+
 ## Limine boot menu
 
+This section applies to Limine installs. New Omarchy 4.6 UEFI installs use systemd-boot instead, and
+`omarchy boot switch` moves a Limine machine to it, which would leave the menu customizations below behind.
+
 Omarchy generates `/boot/limine.conf` (root only); boot entries come from limine-entry-tool and
-limine-snapper-sync. Only edit the **header** (the lines before the first `/+` entry), and make a backup first
-(`sudo cp /boot/limine.conf /boot/limine.conf.bak`). `omarchy-refresh-limine` regenerates the header, so repeat
-these edits after running it.
+limine-snapper-sync. Only edit the **header** (the lines before the first entry, a line starting with `/`), and make
+a backup first (`sudo cp /boot/limine.conf /boot/limine.conf.bak`). `omarchy refresh limine` replaces the whole file
+with Omarchy's default (`timeout: 1`, `default_entry: 2`) and rebuilds the Linux entries, so repeat these edits and
+re-add the Windows entry after running it.
 
 Header options the owner uses:
 
@@ -46,8 +68,8 @@ sudo limine-entry-tool --add-efi "Windows 11" /boot/EFI/Microsoft/Boot/bootmgfw.
 
 `default_entry` counts menu rows, so with Windows as row 1 the Omarchy kernel is row 3: set `default_entry: 3`
 (it was 2 when Omarchy was first). Rows are Windows, Omarchy, its kernel, then the fallback; collapsed snapshots
-are not counted. `omarchy-refresh-limine` resets the header, so redo the `default_entry` edit after it, and
-recheck it if kernels are added or removed.
+are not counted. Redo the `default_entry` edit after `omarchy refresh limine`, and recheck it if kernels are added
+or removed. The 4.6 upgrade kept the header and the entry order.
 
 ## Firewall for the hotspot (ufw)
 
@@ -60,11 +82,14 @@ sudo ufw allow in on <wifi-iface> to any port 53             # DNS
 sudo ufw route allow in on <wifi-iface>                      # forward client traffic
 ```
 
+`sudo ufw status` should then list ports 67/udp and 53 on the interface and one forward rule.
+
 Needs the `dnsmasq` package (NetworkManager shared mode) — see `07`.
 
 ## Bluetooth
 
-- On Dell laptops Omarchy 4.5's Bluetooth "off" (`omarchy-bluetooth-power off`) is `rfkill block bluetooth`, which
+- On Dell laptops Omarchy's Bluetooth "off" (`omarchy-bluetooth-power off`, still an rfkill block in 4.6; the
+  behaviour below was observed on 4.5) is `rfkill block bluetooth`, which
   hits the `dell-bluetooth` platform switch and cuts power to the USB adapter: the kernel logs
   `Error when powering off device on rfkill (-110)` and `USB disconnect`, and `hci0` vanishes ("adapter not found").
   `rfkill unblock bluetooth` brings it back within a few seconds. systemd-rfkill saves the block under

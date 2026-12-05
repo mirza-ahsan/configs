@@ -1,7 +1,7 @@
 # 02 — Omarchy and Hyprland
 
 Omarchy 4 configures Hyprland in **Lua**. `~/.config/hypr/hyprland.lua` loads Omarchy's defaults, then your own
-`monitors.lua`, `input.lua`, `bindings.lua`, `looknfeel.lua`, `autostart.lua`. Package updates improve the
+`monitors.lua`, `input.lua`, `bindings.lua`, `looknfeel.lua`, `autostart.lua`, then Omarchy's toggles. Package updates improve the
 defaults without touching these files, so keep personal changes in them and nowhere else.
 
 This repo adds its changes as **marked blocks appended** to those files (`snippets/hypr/`, applied by
@@ -17,7 +17,7 @@ Omarchy defaults stay, except for the keys below. List all bindings with `omarch
 | `SUPER+Q` | Close window (Omarchy default since 4.5; no personal bind) | `SUPER+W` (unbound, freed for WhatsApp) |
 | `SUPER+B` | Brave Origin | |
 | `SUPER+Z` | Zed | |
-| `SUPER+E` | File manager (nautilus) | |
+| `SUPER+E` | File manager (Folio; Omarchy's own key for it is `SUPER+SHIFT+F`) | |
 | `SUPER+W` | WhatsApp web app | Close window |
 | `SUPER+G` | GitHub in a Brave Origin tab (not a web app) | Toggle window grouping |
 | `SUPER+Y` | YouTube web app | |
@@ -26,27 +26,54 @@ Omarchy defaults stay, except for the keys below. List all bindings with `omarch
 | `SUPER+X` | System menu | Universal cut |
 | `SUPER+SHIFT+S` | Screenshot | Google Maps web app |
 | `SUPER+SHIFT+X`, `SUPER+SHIFT+ALT+X` | unbound | Omarchy's X and X Post web apps |
+| `F9` | Toggle the built-in touchpad (local script, see below; not in the snippet) | |
 
 Pattern: `hl.unbind("<chord>")` first, then `o.bind("<chord>", "<description>", <action>)`. Actions are a
 shell command string, `{ launch = "cmd" }`, `{ omarchy = "name" }`, `{ webapp = "url", focus = true }`, or an
 `hl.dsp.*` dispatcher.
 
-## What changed in Omarchy 4.5 (checked on 4.5.0-3)
+### F9 touchpad toggle (MACHINE-SPECIFIC)
 
-Update from 4.0.x: the personal files above kept working; nothing needed rewriting except the duplicate
-`SUPER+Q` bind (4.5 binds Close window itself, so a second bind closes two windows).
+The reference laptop binds `F9` in its live `bindings.lua` with
+`o.bind("F9", "Toggle touchpad", "touchpad-toggle")`. `~/.local/bin/touchpad-toggle` contains the touchpad's device
+name (get yours from `hyprctl devices`):
 
-- Layout: `SUPER+L` cycles tiling, scrolling and floating per workspace (`SUPER+ALT+L` backwards); floating
-  workspaces get a dock. Workspaces are per monitor, so `SUPER+<number>` only switches the focused monitor.
-- Moved defaults: Calculator `SUPER+SHIFT+Q`, Activity `SUPER+SHIFT+T`, Network `SUPER+CTRL+N`; Nightlight has no
-  key (Trigger > Toggle). Drop-down console on `SUPER+backtick` or `SUPER+S`. Holding Right Alt or F9 is
-  push-to-talk dictation. `SUPER+I` toggles the input method.
-- Screenshots go to the clipboard by default (Omasnap); the personal `SUPER+SHIFT+S` bind still wins.
-- Update channel (Stable, RC, Edge, Dev) lives under Update > Channel.
-- Theme intros: a theme can ship a short clip in `backgrounds/intros/<wallpaper-name>.mp4`. It plays **once** at
-  login and when the theme or wallpaper changes, then the still wallpaper stays. That is by design, not a bug.
-  A looping video wallpaper is a video file placed in `~/.config/omarchy/backgrounds/<theme>/` (mp4, m4v, mov,
-  webm, mkv, avi); looping 4K costs noticeable CPU on weak machines.
+```bash
+#!/usr/bin/env bash
+# Toggle the built-in touchpad on/off. State lives in $XDG_RUNTIME_DIR.
+dev="<touchpad-device-name>"
+flag="${XDG_RUNTIME_DIR:-/tmp}/touchpad-disabled"
+if [[ -e $flag ]]; then
+  hyprctl eval "hl.device({ name = \"$dev\", enabled = true })" >/dev/null && rm -f "$flag" && notify-send -t 1500 "Touchpad enabled"
+else
+  hyprctl eval "hl.device({ name = \"$dev\", enabled = false })" >/dev/null && : >"$flag" && notify-send -t 1500 "Touchpad disabled"
+fi
+```
+
+## What changed in Omarchy 4.6 (checked on 4.6.0-1, upgraded from 4.5 on 2026-12-05)
+
+The personal Hyprland files kept working. The upgrade itself needs care: see `06`, "Updates".
+
+- Apps: **Folio** replaces Nautilus, **Omaview** replaces imv and mpv-mpris, Omawrite opens Markdown. New installs
+  use Google Chrome and foot; an upgrade keeps your browser and terminal. The old `{ omarchy = "nautilus" }` binding
+  action still works but the current name is `files`.
+- Boot and login: Omarchy's own boot splash replaces Plymouth, and greetd replaces SDDM (`06`).
+- Screensaver: a native one that covers every display, bar included, and closes on mouse or key input. The 4.5
+  workaround service this repo carried is gone.
+- Touchpad gestures are on by default: three fingers left/right switch workspace, up opens the Quake console, down the
+  menu; four fingers left/right move the window, down toggles fullscreen. Turn off with
+  `omarchy_default_gestures = false` in `hyprland.lua`.
+- Monitors: scale, resolution and arrangement are set in the rebuilt display panel and saved per monitor.
+- Dock: `omarchy dock visibility always|first-app|hidden|off` (the owner's upgraded laptop has `hidden`).
+- Keys: `SUPER+CTRL+X` agents panel, `SUPER+SHIFT+CTRL+A` default agent, `SUPER+M` minimize to the dock,
+  `SUPER+backtick` Quake console, `SUPER+S` scratchpad.
+- Also new: local AI models in the agents panel, and `omarchy boot switch` to move from Limine to systemd-boot (`06`).
+
+Still true from 4.5: `SUPER+Q` closes windows by default (a second personal bind would close two); `SUPER+L` cycles
+tiling, scrolling and floating per workspace (`SUPER+ALT+L` backwards); workspaces are per monitor; Calculator
+`SUPER+SHIFT+Q`, Activity `SUPER+SHIFT+T`, Network `SUPER+CTRL+N`; screenshots go to the clipboard by default; the
+update channel lives under Update > Channel. A theme intro in `backgrounds/intros/<wallpaper-name>.mp4` plays once;
+a looping video wallpaper is a video file in `~/.config/omarchy/backgrounds/<theme>/` (looping 4K costs CPU).
 
 ## Layout
 
@@ -74,7 +101,7 @@ Update from 4.0.x: the personal files above kept working; nothing needed rewriti
   cannot block idle, and controller input (DualSense through Steam Input) never resets Hyprland's idle timer, so
   the screensaver started 150 s into Cyberpunk. Omarchy's own rule matches only the Steam client (class `steam`).
   Only while fullscreen, so a windowed game in the background does not keep the screen awake. Restart a running
-  game after loading the rule.
+  game after loading the rule. The reference laptop has no Steam, so this rule is not applied there.
 
 ## Scaling and font size (MACHINE-SPECIFIC)
 
@@ -86,14 +113,14 @@ Reference machine: 14" 16:10 panel, 3840x2400, about 286 DPI.
 | **2x** | **1920x1200** | **chosen**: crisp, same density as a 15.6" 1080p laptop |
 | 1.6x | 2400x1500 | more room, small text, fractional scaling can blur some apps |
 
-How to set it (do not hand-edit unless these tools are missing):
+How to set it (the display panel in the top bar does the same):
 
 ```bash
-omarchy-hyprland-monitor-scaling 2     # writes the two locals at the top of ~/.config/hypr/monitors.lua
-omarchy-display-text-size 16           # shell, GTK and terminal text; whole numbers 9-20, owner uses 16
+omarchy hyprland monitor scaling 2     # this monitor's scale; the saved choice wins over monitors.lua
+omarchy display text size 16           # shell, GTK and terminal text; whole numbers 9-20, owner uses 16
 ```
 
-`omarchy-display-text-size` writes `[font] base-size` in `~/.config/omarchy/shell.toml` and adjusts GTK and the
+`snippets/hypr/monitors.lua` holds the fallback for monitors without a saved choice. `omarchy display text size` writes `[font] base-size` in `~/.config/omarchy/shell.toml` and adjusts GTK and the
 terminal. For other displays: aim for an effective resolution near 1920x1200 and pick the text size by eye.
 Ghostty's `font-size` lives in `home/.config/ghostty/config`; if text looks wrong, make sure it agrees with the
 text-size command.
@@ -101,15 +128,13 @@ text-size command.
 ## Omarchy shell
 
 - Bar layout: `~/.config/omarchy/shell.json` (`bar.layout.left/center/right`, a list of `{ "id": ... }`).
-  Only the hotspot widget is added by this repo (see `07`).
+  Only the hotspot widget is added by this repo (see `07`). `omarchy bar --help` lists commands for moving widgets.
 - Celsius: the widgets follow the system locale (`en_US` means Fahrenheit), so set it per widget in `shell.json`:
   `{ "id": "omarchy.weather", "unit": "metric" }` and `{ "id": "omarchy.elsewhen", "units": "C", "cities": [...] }`
   (the key is `unit` on the weather widget and `units` on the World Clock). Clicking a temperature in the World
   Clock panel also flips it.
-- The weather widget hides itself until it has data. On StormFiber, Open-Meteo answers `403` to curl's default
-  User-Agent for the widget's long request, so it stayed hidden (checked 2026-12-02; the World Clock's shorter
-  request works). A `user-agent = ...` line in `~/.curlrc` gets past it but applies to all curl use, so it was
-  not added.
+- Weather on StormFiber: under 4.5, Open-Meteo answered `403` to curl's default User-Agent and the widget stayed
+  hidden. 4.6 sends its own User-Agent, so no workaround is needed.
 - Themes: never edit colors here. `omarchy theme set <name>` changes everything, including Zed (`omazed`
   hook in `~/.config/omarchy/hooks/theme-set.d/omazed`), VS Code and Neovim (hot reload).
 - Extra menu entries: `~/.config/omarchy/extensions/omarchy-menu.jsonc` (unused by the owner).
