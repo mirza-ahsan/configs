@@ -467,14 +467,30 @@ def solved_problems():
     return done
 
 
+def split_tags(words, known):
+    """Turn words into Codeforces tags, so `dp binary search` means "dp" and "binary search"."""
+    words = " ".join(words).lower().split()
+    tags, start = [], 0
+    while start < len(words):
+        for end in range(len(words), start, -1):
+            if " ".join(words[start:end]) in known:
+                tags.append(" ".join(words[start:end]))
+                start = end
+                break
+        else:
+            die(f"Unknown tag: {words[start]}\nTags: {', '.join(sorted(known))}")
+    return tags
+
+
 def cmd_pick(args):
     rating, tags = args.rating, args.tags
     if rating is None:
         words = input("Rating (e.g. 900), then optional tags (e.g. 1200 dp): ").split()
         if not words or not words[0].isdigit():
             die("Need a rating.")
-        rating, tags = int(words[0]), [" ".join(words[1:])] if words[1:] else []
+        rating, tags = int(words[0]), words[1:]
     problems = problemset()
+    tags = split_tags(tags, {tag for p in problems for tag in p["tags"]})
     done = solved_problems()
     pool = [
         p
@@ -486,7 +502,7 @@ def cmd_pick(args):
         and (p["contestId"], p["index"]) not in done
     ]
     if not pool:
-        die("Nothing unsolved matches. Ratings go in steps of 100; tags are Codeforces tag names.")
+        die("Nothing unsolved matches. Ratings go in steps of 100.")
     modern = [p for p in pool if p["contestId"] >= 1000]
     choice = random.choice(modern or pool)
     code = f"{choice['contestId']}{choice['index']}"
