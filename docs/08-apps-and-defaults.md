@@ -14,7 +14,7 @@ Packages are listed in `packages/`. Roles on the original machine:
 | EPUB | Foliate |
 | Markdown | Omawrite (Omarchy) |
 | Images, audio | Omaview (Omarchy) |
-| Video | VLC is the default for MP4; MKV still opens in Omaview |
+| Video | VLC for every video type |
 | Chat | Discord through Vesktop (the `discord://` handler), WhatsApp as a web app |
 | Music | Spotify |
 | Agents | Claude Code (default agent), Codex, Pi |
@@ -48,11 +48,12 @@ omarchy default browser brave-origin                                # browser, i
 omarchy install terminal ghostty                                    # terminal
 xdg-mime default vesktop.desktop x-scheme-handler/discord
 xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf    # only after PdfCraft is installed
-xdg-mime default vlc.desktop video/mp4
-xdg-mime default vlc.desktop video/x-matroska                       # optional: VLC for MKV too
+# VLC for every video type that Omaview or VLC declares (Omarchy 4.6 gives many of them to Omaview)
+grep -h '^MimeType=' /usr/share/applications/{omaview,vlc}.desktop | cut -d= -f2- | tr ';' '\n' \
+  | grep '^video/' | sort -u | xargs xdg-mime default vlc.desktop
 ```
 
-Check with `xdg-mime query default <mime>`; edit through `xdg-mime` or `omarchy default`, not by hand. If PdfCraft
+Pictures and audio stay with Omaview. Check with `xdg-mime query default <mime>`; edit through `xdg-mime` or `omarchy default`, not by hand. If PdfCraft
 does not open files passed to it, check that the `Exec=` line of its `.desktop` file ends with a file placeholder
 (`%f`, `%u` or `%U`).
 
