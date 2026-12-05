@@ -1,16 +1,19 @@
-# Web apps used on the original machine. Create each with Omarchy's tool (it fetches the icon):
-#   omarchy-webapp-install "<name>" "<url>" "<icon-url-or-png>"
+# Web apps used on the original machine. The first block was installed there on 2026-12-05 (Omarchy 4.6); the
+# commented block was used earlier and is not installed now. Create each with Omarchy's tool (it fetches the icon):
+#   omarchy webapp install "<name>" "<url>" "<icon-url-or-png>"
 # Super+W / Y launch WhatsApp / YouTube through snippets/hypr/bindings.lua; Super+G opens GitHub in Brave (no web app).
-# Zoom is intentionally used as a web app, not the native client.
+# Zoom is intentionally used as a web app, not the native client; Omarchy ships its launcher.
 # name	url
 WhatsApp	https://web.whatsapp.com
 YouTube	https://youtube.com
-YouTube Music	https://music.youtube.com
-Gemini	https://gemini.google.com
-NotebookLM	https://notebooklm.google.com
 Google Docs	https://docs.google.com
 Google Sheets	https://sheets.google.com
 Google Slides	https://slides.google.com
-Google Classroom	https://classroom.google.com/u/1/
-Excalidraw	https://excalidraw.com
-Discord	https://discord.com/app
+
+# Not installed now (optional)
+# YouTube Music	https://music.youtube.com
+# Gemini	https://gemini.google.com
+# NotebookLM	https://notebooklm.google.com
+# Google Classroom	https://classroom.google.com/u/1/
+# Excalidraw	https://excalidraw.com
+# Discord	https://discord.com/app

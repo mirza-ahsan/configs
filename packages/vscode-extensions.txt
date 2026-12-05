@@ -1,6 +1,6 @@
 # Theme-independent VS Code extensions. Install with:
 #   grep -v '^#' vscode-extensions.txt | xargs -n1 code --install-extension
-# Not listed on purpose: color themes (catppuccin, tokyo-night) and local.omarchy-theme, which Omarchy installs and drives itself.
+# Not listed on purpose: color theme extensions and local.omarchy-theme, which Omarchy installs and drives itself.
 dvirtz.parquet-viewer
 editorconfig.editorconfig
 formulahendry.code-runner

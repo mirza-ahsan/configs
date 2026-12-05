@@ -1,7 +1,8 @@
 # Packages installed on top of a stock Omarchy install (pacman / official repos).
 # One per line; '#' lines are comments. Install with:  sudo pacman -S --needed - < <(grep -v '^#' pacman.txt | sed 's/ *#.*//')
-# Omarchy's own packages (omarchy, omarchy-settings, omarchy-keyring, tmux, neovim, clang, nvidia driver,
-# bluez, ufw, ...) already ship with the ISO and are not repeated here.
+# Checked against Omarchy 4.6.0. Omarchy's own set (/usr/share/omarchy/install/omarchy-base.packages: tmux,
+# neovim, foot, Chrome, bluez, ufw, docker, mise, nodejs, uv, cmake, ...) and the hardware drivers the installer
+# picks are not repeated here. clang, ghostty and obs-studio are no longer in that set, so they are listed.
 
 # Editors / terminal
 ghostty
@@ -16,20 +17,21 @@ zsh-autosuggestions
 zsh-completions
 zsh-syntax-highlighting
 
-# C / C++ / assembly / OpenMP  (clang + clangd + clang-format + gcc come with Omarchy)
-cmake
+# C / C++ / assembly / OpenMP / MPI  (clang brings clangd and clang-format; gcc comes with base-devel)
+clang
+llvm
 nasm
 dosbox
 openmp
+openmpi
+ninja
 
 # Go / Rust / Python toolchains
 go
 gopls
 rustup
-uv
 ruff
-nodejs                   # node + npm from pacman, not mise (docs/05)
-npm
+npm                      # node itself is part of Omarchy's base set (docs/05)
 python-ipykernel
 python-jupyter-client
 python-pynvim
@@ -37,7 +39,7 @@ python-cairosvg
 
 # Git
 git-lfs
-github-cli               # gh; from pacman, not mise (GitHub release downloads are slow here, docs/05)
+github-cli               # gh, from pacman (docs/05)
 aria2                    # multi-connection GitHub downloads for AUR builds (makepkg-dlagent, docs/05)
 
 # Hotspot widget (shared Wi-Fi via NetworkManager)
@@ -47,10 +49,19 @@ iw                       # channel flags for 5 GHz selection
 # Apps
 brave-origin-bin
 claude-desktop
+openai-codex             # Codex CLI (Claude Code and Pi are covered in docs/08)
 spotify
 foliate                  # EPUB reader
 impression               # USB / ISO writer
 hplip                    # HP printer drivers; drop if you have no HP printer
+obs-studio               # lecture recording (docs/06)
+qbittorrent              # optional
+zen-browser-bin          # optional second browser
+helix                    # optional
+tree
+
+# Networking measurements (optional)
+iperf3
 
 # Boot / low level (machine specific, harmless elsewhere)
 efibootmgr
