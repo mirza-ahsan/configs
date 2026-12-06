@@ -7,7 +7,7 @@
 
 Then apply.py (root) installs the result. Needs python-pillow.
 """
-import glob, os, shutil, subprocess, sys, tomllib
+import glob, hashlib, os, shutil, subprocess, sys, tomllib
 from PIL import Image
 
 args = sys.argv[1:]
@@ -67,6 +67,10 @@ for stem, f in stems.items():
     im.save(f"{OUT}/limine-theme/{name}", "JPEG", quality=90, subsampling=2, progressive=False, optimize=True)
     names.append(name)
 
+# Each wallpaper carries its BLAKE2B hash. With Secure Boot on and the config hash enrolled, Limine silently skips
+# a wallpaper without one; elsewhere the hash is optional and only guards against a damaged file.
+b2 = lambda n: hashlib.blake2b(open(f"{OUT}/limine-theme/{n}", "rb").read()).hexdigest()
+
 cream, fg = h("bright_yellow"), h("foreground")
 palette = [h("background"), h("bright_red"), h("green"), cream, h("accent"), h("magenta"), h("cyan"), fg]
 bright = [h("green"), h("bright_red"), h("bright_foreground"), h("yellow"), h("bright_foreground"),
@@ -76,7 +80,7 @@ look = f"""# >>> limine look: Omarchy theme {theme}
 term_font_scale: 3x3
 
 # Theme wallpapers; with several, Limine picks one at random on each boot. Shaded in the middle, behind the menu.
-""" + "".join(f"wallpaper: boot():/limine-theme/{n}\n" for n in names) + f"""wallpaper_style: stretched
+""" + "".join(f"wallpaper: boot():/limine-theme/{n}#{b2(n)}\n" for n in names) + f"""wallpaper_style: stretched
 # No margin: Limine otherwise leaves a bright, untinted 64px frame around the menu.
 term_margin: 0
 term_margin_gradient: 0

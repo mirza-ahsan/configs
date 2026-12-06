@@ -49,6 +49,10 @@ desktop theme, if the boot menu should follow.
 - `build.py` crops each picture to 2560x1600 (16:10), shades it in the middle and along the top and bottom, and saves
   a **baseline JPEG** (Limine also takes PNG, BMP and QOI). Limine centers the menu, which is why the middle is shaded.
 - Several `wallpaper:` lines make Limine pick **one at random on each boot**.
+- Each `wallpaper:` path ends in `#<BLAKE2B hash>` of the file. With Secure Boot on and the config hash enrolled
+  (sbctl or omasecboot setups), Limine **silently skips** a wallpaper without a hash, and the menu shows the colors
+  on a plain background. Without Secure Boot the hash is optional. Checked on 2026-12-07 in QEMU with OVMF enforcing
+  Secure Boot with test keys: no wallpaper without the hash, wallpaper with it.
 - Colors come from the theme's `colors.toml`. `term_font_scale: 3x3` (readable on a 3840x2400 panel; 4x4 is bigger
   but not sharper, a scaled 8x16 bitmap font), `term_margin: 0` (otherwise an untinted 64 px frame surrounds the
   picture) and `term_background: c0<theme background>` (TTRRGGBB, first byte is transparency). Screen shape and text

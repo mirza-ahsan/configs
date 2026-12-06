@@ -54,6 +54,6 @@ check = open(conf).read()
 assert check == new
 print(new_header)
 print("entries unchanged:", check.endswith(entries), "| entry lines:", check.count("\n/"))
-for m in re.findall(r"^wallpaper: boot\(\):(\S+)", check, re.M):
+for m in re.findall(r"^wallpaper: boot\(\):([^#\s]+)", check, re.M):
     print("exists" if os.path.isfile("/boot" + m) else "MISSING", m)
 print("backup:", f"/var/backups/limine/limine.conf.{stamp}", "and /boot/limine.conf.pre-theme")
