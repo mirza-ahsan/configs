@@ -48,7 +48,15 @@ small = Image.new("L", (sw, sh))
 small.putdata([int(255 * alpha(x / sw, y / sh)) for y in range(sh) for x in range(sw)])
 mask = small.resize((W, H), Image.BICUBIC)
 
-files = sorted(f for f in glob.glob(theme_dir + "/backgrounds/*") if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
+# The theme's own pictures plus the user's for it in ~/.config/omarchy/backgrounds/<theme>/, the same two folders
+# Omarchy's background cycling (omarchy theme bg next) picks from.
+if theme_dir == os.path.expanduser("~/.local/state/omarchy/current/theme"):
+    slug = open(os.path.expanduser("~/.local/state/omarchy/current/theme.name")).read().strip()
+else:
+    slug = os.path.basename(theme_dir)
+user_dir = os.path.expanduser(f"~/.config/omarchy/backgrounds/{slug}")
+files = sorted(f for d in (theme_dir + "/backgrounds", user_dir) for f in glob.glob(d + "/*")
+               if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
 stems = {os.path.splitext(os.path.basename(f))[0]: f for f in files}
 missing = keep - set(stems)
 if missing or not stems:

@@ -48,6 +48,8 @@ desktop theme, if the boot menu should follow.
 
 - `build.py` crops each picture to 2560x1600 (16:10), shades it in the middle and along the top and bottom, and saves
   a **baseline JPEG** (Limine also takes PNG, BMP and QOI). Limine centers the menu, which is why the middle is shaded.
+- The pictures are the theme's own plus your extra ones for it in `~/.config/omarchy/backgrounds/<theme>/` (the
+  folder Omarchy's background cycling also reads; `<theme>` is the name in `~/.local/state/omarchy/current/theme.name`).
 - Several `wallpaper:` lines make Limine pick **one at random on each boot**.
 - Each `wallpaper:` path ends in `#<BLAKE2B hash>` of the file. With Secure Boot on and the config hash enrolled
   (sbctl or omasecboot setups), Limine **silently skips** a wallpaper without a hash, and the menu shows the colors
