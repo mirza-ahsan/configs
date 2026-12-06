@@ -67,14 +67,34 @@ for stem, f in stems.items():
     im.save(f"{OUT}/limine-theme/{name}", "JPEG", quality=90, subsampling=2, progressive=False, optimize=True)
     names.append(name)
 
+def contrast(a, b):
+    def lum(x):
+        c = [int(x[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def readable(keys, *against):
+    """The first theme color that reads against every given background (WCAG 4.5:1), else the last one.
+    Some themes use a dark yellow, which would leave the title and highlighted text unreadable."""
+    for k in keys:
+        if all(contrast(h(k), b) >= 4.5 for b in against):
+            return h(k)
+    return h(keys[-1])
+
+
 # Each wallpaper carries its BLAKE2B hash. With Secure Boot on and the config hash enrolled, Limine silently skips
 # a wallpaper without one; elsewhere the hash is optional and only guards against a damaged file.
 b2 = lambda n: hashlib.blake2b(open(f"{OUT}/limine-theme/{n}", "rb").read()).hexdigest()
 
-cream, fg = h("bright_yellow"), h("foreground")
+cream = readable(["bright_yellow", "accent", "bright_foreground"], h("background"))
+gold = readable(["yellow", "bright_foreground", "foreground"], h("background"), h("selection"))
+fg = h("foreground")
 palette = [h("background"), h("bright_red"), h("green"), cream, h("accent"), h("magenta"), h("cyan"), fg]
-bright = [h("green"), h("bright_red"), h("bright_foreground"), h("yellow"), h("bright_foreground"),
-          h("light_foreground"), h("green"), h("yellow")]
+bright = [h("green"), h("bright_red"), h("bright_foreground"), gold, h("bright_foreground"),
+          h("light_foreground"), h("green"), gold]
 look = f"""# >>> limine look: Omarchy theme {theme}
 # Larger boot-menu text for a 3840x2400 panel (default is 2x2; 4x4 is larger but not sharper).
 term_font_scale: 3x3
@@ -90,7 +110,7 @@ backdrop: {h('background')}
 term_palette: {';'.join(palette)}
 term_palette_bright: {';'.join(bright)}
 term_foreground: {fg}
-term_foreground_bright: {h('yellow')}
+term_foreground_bright: {gold}
 term_background_bright: {h('selection')}
 # <<< limine look
 """
