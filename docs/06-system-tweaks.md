@@ -40,6 +40,7 @@ current theme over (needs `python-pillow`):
 cd ~/.local/share/limine-theme
 python3 -I build.py                       # as the user: every still wallpaper of the current theme, into ./out
 python3 -I build.py 1-on-pole 3-climb     # or only some of them
+python3 -I build.py --shade 0 3-climb     # one picture, without the darkening behind the menu (0 to 1)
 pkexec python3 -I "$PWD/apply.py"         # root: copies them to /boot/limine-theme and rewrites the look settings
 ```
 
@@ -48,6 +49,8 @@ desktop theme, if the boot menu should follow.
 
 - `build.py` crops each picture to 2560x1600 (16:10), shades it in the middle and along the top and bottom, and saves
   a **baseline JPEG** (Limine also takes PNG, BMP and QOI). Limine centers the menu, which is why the middle is shaded.
+  `--shade` scales that darkening: 1 (default) is full, 0 shows the picture as it is, which suits a picture that is
+  already dark or plain behind the menu.
 - The pictures are the theme's own plus your extra ones for it in `~/.config/omarchy/backgrounds/<theme>/` (the
   folder Omarchy's background cycling also reads; `<theme>` is the name in `~/.local/state/omarchy/current/theme.name`).
 - Several `wallpaper:` lines make Limine pick **one at random on each boot**.

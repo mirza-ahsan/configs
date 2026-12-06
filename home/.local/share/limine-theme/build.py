@@ -17,6 +17,11 @@ if args[:1] == ["--theme-dir"]:
     theme = os.path.basename(theme_dir)
 else:
     theme = subprocess.run(["omarchy", "theme", "current"], capture_output=True, text=True, check=True).stdout.strip()
+# --shade S scales the shading behind the menu: 1 is the full oval and bands, 0 shows the picture as it is.
+shade = 1.0
+if "--shade" in args:
+    i = args.index("--shade")
+    shade, args = float(args[i + 1]), args[:i] + args[i + 2:]
 keep = set(args)
 
 OUT = os.path.dirname(os.path.abspath(__file__)) + "/out"
@@ -46,7 +51,7 @@ def alpha(x, y):
 sw, sh = 320, 200
 small = Image.new("L", (sw, sh))
 small.putdata([int(255 * alpha(x / sw, y / sh)) for y in range(sh) for x in range(sw)])
-mask = small.resize((W, H), Image.BICUBIC)
+mask = small.resize((W, H), Image.BICUBIC).point(lambda v: round(v * shade))
 
 # The theme's own pictures plus the user's for it in ~/.config/omarchy/backgrounds/<theme>/, the same two folders
 # Omarchy's background cycling (omarchy theme bg next) picks from.
