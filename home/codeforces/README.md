@@ -1,21 +1,19 @@
-# Codeforces in Zed
+# Codeforces
 
 1. In Brave, open a problem and click the **Competitive Companion** button (green plus).
 2. Write the solution in the file that opens (it starts empty).
-3. Test (`space c t`), then submit (`space c s`).
+3. In a terminal here (Zed's terminal panel is `ctrl-`` `), test with `cf test`, then submit with `cf submit`.
 4. On the submit page, paste the code, choose **PyPy 3.10 (7.3.15, 64bit)** and submit. The verdict pops up.
 
-## Keys (vim normal mode, in this folder)
+## Commands
 
-| Keys        | Command     | What it does |
-|-------------|-------------|--------------|
-| `space c t` | `cf test`   | run all tests of the current file |
-| `space c s` | `cf submit` | test, copy the code, open the submit page, watch for the verdict |
-| `space c a` | `cf add`    | add your own test |
-| `space c p` | `cf pick`   | open a random unsolved problem; asks for rating and tags |
-|             | `cf handle` | show or save your Codeforces handle |
-
-`ctrl-`` ` shows or hides the terminal panel.
+| Command     | What it does |
+|-------------|--------------|
+| `cf test`   | run all tests of the latest solution |
+| `cf submit` | test, copy the code, open the submit page, watch for the verdict |
+| `cf add`    | add your own test |
+| `cf pick`   | open a random unsolved problem; asks for rating and tags |
+| `cf handle` | show or save your Codeforces handle |
 
 ## All commands
 
@@ -58,6 +56,5 @@ A solution can be given as `4a` or as a path. Without one, the most recently cha
 ## Pieces
 
 - tool: `~/.local/bin/cf`
-- tasks: `.zed/tasks.json`; keys: `~/.config/zed/keymap.json`
 - fetch listener: `cf-listen.socket` (systemd user unit; nothing runs until a problem is sent)
 - verdict popup: after `cf submit`, waits up to 10 minutes for your submission to appear

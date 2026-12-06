@@ -77,18 +77,20 @@ file containing an unused import, an undefined name and `def f(x: int) -> str: r
   splits, format, rename, diagnostics, `- -` code actions, `K` hover.
 - Extensions install themselves from `auto_install_extensions`; list in `packages/zed-extensions.txt`.
 
-## Codeforces in Zed (`home/.local/bin/cf`, `home/codeforces`)
+## Codeforces (`home/.local/bin/cf`, `home/codeforces`)
 
 Python only. Click the Competitive Companion button on a problem page and an **empty** solution file opens in Zed
-with the samples saved. There is deliberately no template or boilerplate: all code is written by hand.
+with the samples saved. There is deliberately no template or boilerplate: all code is written by hand. Everything
+else is a terminal command (Zed's terminal panel or any other); there are no Zed keys or tasks. A machine set up
+before 2026-12-07 still has them: delete `~/codeforces/.zed` (the keys go with the next copy of `keymap.json`).
 
-| Keys (vim normal mode) | Terminal | What it does |
-|---|---|---|
-| `space c t` | `cf test` | run every saved test; whitespace ignored, floats to 1e-6 |
-| `space c s` | `cf submit` | test, copy the code, open the submit page, notify the verdict |
-| `space c a` | `cf add` | add a test of your own |
-| `space c p` | `cf pick 1200 dp` | open a random unsolved problem at a rating, optionally by tag |
-| | `cf handle <name>` | once; enables verdict popups and skips solved problems |
+| Command | What it does |
+|---|---|
+| `cf test` | run every saved test; whitespace ignored, floats to 1e-6 |
+| `cf submit` | test, copy the code, open the submit page, notify the verdict |
+| `cf add` | add a test of your own |
+| `cf pick 1200 dp` | open a random unsolved problem at a rating, optionally by tag |
+| `cf handle <name>` | once; enables verdict popups and skips solved problems |
 
 The Python builds are the ones in the Codeforces language list: **PyPy 3.10 (7.3.15)**, the default for tests and
 the one to submit with, and **Python 3.13.2** (`cf test --cpython`). The distribution's
@@ -114,9 +116,7 @@ Then install the [Competitive Companion](https://chromewebstore.google.com/detai
 extension in the browser and pin it.
 
 - Solutions live in `~/codeforces`. For another folder, add `"root": "<folder>"` to `~/.config/cf/config.json`
-  (that file also holds the handle, so it is not stored here) and put `.zed/tasks.json` in that folder.
-- The tasks are project-local, so they exist only when that folder is open in Zed. The keys are in the global
-  `keymap.json`.
+  (that file also holds the handle, so it is not stored here).
 - Fetching uses socket activation on `127.0.0.1:27121`: nothing runs until the extension sends a problem, and the
   receiver exits 15 seconds later. It refuses requests from web pages (Origin, Host and Content-Type checks).
 - Submitting is copy and paste on purpose: Codeforces has no submit API and its pages block scripts. Only the
