@@ -115,7 +115,7 @@ emit_status() {
     [[ -f $LAST_FILE ]] && band_actual=$(jq -r '.band // ""' "$LAST_FILE" 2>/dev/null) && note=$(jq -r '.note // ""' "$LAST_FILE" 2>/dev/null)
   fi
   ssid=$(nm_get 802-11-wireless.ssid)
-  [[ -z $ssid ]] && ssid="$(hostname)-hotspot"
+  [[ -z $ssid ]] && ssid="$(default_ssid)"
   [[ -n $(nmcli -s --escape no -g 802-11-wireless-security.psk connection show "$CONN" 2>/dev/null) ]] && has_password=true
   uplink=$(uplink_iface)
   [[ $available == true && -n $uplink ]] && can_start=true
@@ -151,6 +151,14 @@ lock() {
   flock -w 40 9 || fail "Another hotspot operation is still running"
 }
 
+# Default network name: "<hostname>-hotspot", with the hostname cut so the
+# whole name fits Wi-Fi's 32-byte SSID limit (long hostnames made nmcli refuse it).
+default_ssid() {
+  local host
+  host=$(hostname)
+  printf '%s-hotspot\n' "${host:0:24}"
+}
+
 valid_ssid() {
   local len
   len=$(printf %s "$1" | wc -c)
@@ -167,7 +175,7 @@ valid_password() {
 ensure_connection() {
   conn_exists && return 0
   local ssid psk
-  ssid="$(hostname)-hotspot"
+  ssid="$(default_ssid)"
   psk=$(random_password)
   nmcli connection add type wifi ifname "$IFACE" con-name "$CONN" autoconnect no ssid "$ssid" \
     802-11-wireless.mode ap \
