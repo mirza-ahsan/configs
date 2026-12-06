@@ -1,0 +1,7 @@
+[core]
+# Fetch album art and media info online (the answer to the first-run privacy question)
+metadata-network-access=1
+
+[qt]
+# Do not ask the privacy question again
+qt-privacy-ask=0

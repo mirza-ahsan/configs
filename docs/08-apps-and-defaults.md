@@ -79,6 +79,18 @@ Pictures and audio stay with Omaview. Check with `xdg-mime query default <mime>`
 does not open files passed to it, check that the `Exec=` line of its `.desktop` file ends with a file placeholder
 (`%f`, `%u` or `%U`).
 
+## VLC
+
+`home/.config/vlc/` holds only the settings that differ from VLC's defaults:
+
+- `vlc-qt-interface.conf`: every button in the control bar uses VLC's "Big buttons" option (Tools > Customize
+  Interface). At scale 2 the default buttons looked cramped under the large video area, and VLC 3 has no
+  setting for icon size. Only the play button is big by default.
+- `vlcrc`: fetch album art and media info online, and do not show the first-run privacy question again.
+
+VLC writes window positions and recent files into the same files when it closes, so a deploy dry-run on a machine
+that has used VLC reports them as different. Those parts are personal and stay out of the repo.
+
 ## Claude desktop
 
 `home/.config/claude-desktop-flags.conf` holds `--password-store=gnome-libsecret`; `/usr/bin/claude-desktop` reads
