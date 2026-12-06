@@ -17,7 +17,8 @@ if args[:1] == ["--theme-dir"]:
     theme = os.path.basename(theme_dir)
 else:
     theme = subprocess.run(["omarchy", "theme", "current"], capture_output=True, text=True, check=True).stdout.strip()
-# --shade S scales the shading behind the menu: 1 is the full oval and bands, 0 shows the picture as it is.
+# --shade S scales the shading behind the menu: 1 is the full oval and bands, 0 shows the picture as it is. The text
+# colors are then chosen to read on what is left (see "readable" below).
 shade = 1.0
 if "--shade" in args:
     i = args.index("--shade")
@@ -67,6 +68,10 @@ missing = keep - set(stems)
 if missing or not stems:
     sys.exit(f"no such wallpaper: {', '.join(sorted(missing))}; this theme has: {', '.join(stems) or 'no still images'}")
 names = []
+# Brightness behind the menu text on each picture, after Limine's own tint (term_background below): the title and key
+# help across the top middle, the entries in the middle. The 85th percentile stands for the light parts under the text.
+TEXT_AREAS = [(0.35, 0.015, 0.65, 0.14), (0.40, 0.43, 0.60, 0.55)]
+under_text = []
 for stem, f in stems.items():
     if keep and stem not in keep:
         continue
@@ -79,6 +84,11 @@ for stem, f in stems.items():
     # Limine needs a baseline JPEG
     im.save(f"{OUT}/limine-theme/{name}", "JPEG", quality=90, subsampling=2, progressive=False, optimize=True)
     names.append(name)
+    tinted = Image.blend(im, Image.new("RGB", (W, H), bg), 1 - TT / 255)
+    for x0, y0, x1, y1 in TEXT_AREAS:
+        area = tinted.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H))).resize((64, 32)).convert("L")
+        levels = sorted(area.tobytes())
+        under_text.append("%02x%02x%02x" % ((levels[int(len(levels) * 0.85)],) * 3))
 
 def contrast(a, b):
     def lum(x):
@@ -102,8 +112,8 @@ def readable(keys, *against):
 # a wallpaper without one; elsewhere the hash is optional and only guards against a damaged file.
 b2 = lambda n: hashlib.blake2b(open(f"{OUT}/limine-theme/{n}", "rb").read()).hexdigest()
 
-cream = readable(["bright_yellow", "accent", "bright_foreground"], h("background"))
-gold = readable(["yellow", "bright_foreground", "foreground"], h("background"), h("selection"))
+cream = readable(["bright_yellow", "accent", "bright_foreground", "foreground"], h("background"), *under_text)
+gold = readable(["yellow", "bright_foreground", "foreground"], h("background"), h("selection"), *under_text)
 fg = h("foreground")
 palette = [h("background"), h("bright_red"), h("green"), cream, h("accent"), h("magenta"), h("cyan"), fg]
 bright = [h("green"), h("bright_red"), h("bright_foreground"), gold, h("bright_foreground"),
@@ -132,3 +142,7 @@ branding = {"interface_branding_color": cream, "interface_help_color": h("bright
             "interface_help_color_bright": cream}
 open(OUT + "/branding.txt", "w").write("".join(f"{k}: {v}\n" for k, v in branding.items()))
 print(f"{theme}: {len(names)} wallpaper(s) in {OUT}: {', '.join(names)}")
+worst = min(contrast(fg, b) for b in under_text) if under_text else 99
+print(f"text contrast on the pictures: entries {worst:.1f}:1, title {min(contrast(cream, b) for b in under_text):.1f}:1 (4.5 is enough)")
+if worst < 4.5:
+    print("warning: menu text is hard to read on a picture; build again with a higher --shade")

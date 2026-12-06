@@ -62,10 +62,13 @@ desktop theme, if the boot menu should follow.
   but not sharper, a scaled 8x16 bitmap font), `term_margin: 0` (otherwise an untinted 64 px frame surrounds the
   picture) and `term_background: c0<theme background>` (TTRRGGBB, first byte is transparency). Screen shape and text
   scale are MACHINE-SPECIFIC: edit them in `build.py`.
-- The title and highlight colors come from the theme's yellows, unless they are too dark to read on the theme
-  background (WCAG 4.5:1). Then `build.py` takes the next readable color: the accent for the title, the bright
-  foreground for highlighted text. Last Horizon, for example, has a dark purple yellow (1.3:1 on the selection
-  color). Solitude reads fine and keeps its yellows.
+- The title and highlight colors come from the theme's yellows, unless they are too hard to read (WCAG 4.5:1) on
+  the theme background or on the pictures themselves: `build.py` measures the brightness behind the title and the
+  entries on each picture, after Limine's tint. Then it takes the next readable color: the accent, then the bright
+  foreground, then the foreground. Last Horizon, for example, has a dark purple yellow (1.3:1 on the selection
+  color), and its rose accent reads only 2.4:1 on a bright red wallpaper. Solitude reads fine and keeps its yellows.
+  The build prints the contrast it reached and warns when the entries are below 4.5:1; build again with a higher
+  `--shade` then. Checked on halo at 2560x1440 in QEMU: unshaded red/black wallpaper, entries 7.5:1, title 5.7:1.
 - `apply.py` changes only the look settings. It refuses to write if the boot entries, `timeout`, `quiet`,
   `default_entry`, the title or `hash_mismatch_panic` would change, and keeps a copy of the previous file in
   `/var/backups/limine/` and at `/boot/limine.conf.pre-theme`.
