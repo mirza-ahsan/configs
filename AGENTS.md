@@ -67,7 +67,8 @@ keys that the live files carry. Use it on a fresh or different install.
 - Omarchy's Neovim config loads LazyVim keymaps on the `VeryLazy` event; a headless test must fire
   `doautocmd User VeryLazy` before checking mappings.
 - tmux prefix is **Ctrl+S**, so Ctrl+S never reaches Neovim inside tmux. Pick other keys for Neovim mappings.
-- Quickshell plugins hot-reload; validate with `omarchy plugin validate <path>`.
+- Quickshell plugins are meant to hot-reload, but on Omarchy 4.6.0 an edited plugin kept running its old code until
+  `omarchy-restart-shell`. Validate with `omarchy plugin validate <path>` and check the change took (docs/09).
 - `omarchy update` stops at the first failing migration and leaves the rest pending. Check
   `omarchy-migrate --pending` and do not reboot a half-upgraded system (docs/06, "Updates").
 
