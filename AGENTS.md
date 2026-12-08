@@ -1,8 +1,8 @@
 # AGENTS.md — how an AI assistant should use this repository
 
 This repository describes how one person's Omarchy laptop is set up. It holds the **theme-independent**
-parts only: editors, terminal behavior, shell, Hyprland keybinds and input, toolchains, packages, and a custom
-bar widget. Colors, wallpapers and fonts come from Omarchy's theme system and are deliberately not stored here.
+parts only: editors, terminal behavior, shell, Hyprland keybinds and input, toolchains, packages, and two custom
+bar widgets. Colors, wallpapers and fonts come from Omarchy's theme system and are deliberately not stored here.
 
 If you are an AI agent asked to "set up this system from ~/configs", follow this file. If you are asked to
 update the repository, see "Keeping the repo current" at the bottom.
@@ -53,6 +53,7 @@ keys that the live files carry. Use it on a fresh or different install.
 | `home/` | Files that mirror `$HOME` (copied as-is) |
 | `snippets/hypr/` | Blocks appended to Omarchy's `~/.config/hypr/*.lua` files |
 | `omarchy-plugins/aztrek.hotspot/` | The Wi-Fi hotspot bar widget, with its backend and tests |
+| `omarchy-plugins/hornet.power-menu/` | The power button and session menu bar widget, with tests |
 | `packages/` | pacman, AUR, VS Code, Zed and web-app lists |
 | `python/` | uv GPU project example and the TensorFlow CUDA preload hook |
 | `docs/` | Why things are the way they are, per topic, with the commands to redo them |

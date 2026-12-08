@@ -37,6 +37,7 @@ manual	-	~/.config/tmux/tmux.conf	Append the line `source-file -q ~/.config/tmux
 manual	-	~/.config/xdg-terminals.list	Make Ghostty and Brave Origin the defaults: `omarchy install terminal ghostty`, `omarchy default browser brave-origin` (docs/08)
 copy	omarchy-plugins/aztrek.hotspot	~/.config/omarchy/plugins/aztrek.hotspot	Hotspot bar widget (docs/07)
 link	~/.config/omarchy/plugins/aztrek.hotspot/bin/omarchy-hotspot	~/.local/bin/omarchy-hotspot	CLI backend of the widget
+copy	omarchy-plugins/hornet.power-menu	~/.config/omarchy/plugins/hornet.power-menu	Power button and session menu at the far right of the bar (docs/09)
 copy	home/.local/share/limine-theme/build.py	~/.local/share/limine-theme/build.py	Boot menu colors and wallpapers from the current Omarchy theme (docs/06)
 copy	home/.local/share/limine-theme/apply.py	~/.local/share/limine-theme/apply.py	Root step that installs what build.py made (docs/06)
 manual	-	/boot/limine.conf	Optional, Limine only: run build.py, then apply.py as root; confirm with the user first (docs/06)

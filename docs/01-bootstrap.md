@@ -29,6 +29,7 @@ manager (`04`).
    - tmux `source-file` line: `docs/04-terminal-shell.md`.
    - Mask the hidden browser service: `docs/08-apps-and-defaults.md`.
    - Hotspot widget and Celsius: `docs/07-hotspot-plugin.md`, `docs/02-omarchy-hyprland.md`.
+   - Power menu widget on the bar: `docs/09-power-menu-plugin.md`.
    - Git identity (below).
 6. **Reload.** `hyprctl reload` (Hyprland), open a new terminal (ghostty/zsh), `tmux source-file ~/.config/tmux/tmux.conf`
    (tmux), restart Neovim (it will install plugins on first start), restart Zed/VS Code.

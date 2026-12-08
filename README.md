@@ -5,7 +5,7 @@ AI assistant — or a human — can read this folder and reproduce the setup on 
 **Omarchy 4.6.0** on 2026-12-05.
 
 It stores only what is **theme independent**: editor settings, tmux and shell behavior, Hyprland keybinds and
-input, toolchain notes, package lists and a custom hotspot bar widget. Colors, wallpapers and fonts belong to
+input, toolchain notes, package lists and custom hotspot and power-menu bar widgets. Colors, wallpapers and fonts belong to
 Omarchy's theme system and are left alone, so `omarchy theme set` keeps working everywhere (terminal, Neovim,
 Zed, VS Code, bar).
 
@@ -36,9 +36,10 @@ Then follow the printed `manual` steps and the docs. `./deploy.sh --only nvim` l
 | `home/` | Dotfiles mirroring `$HOME`: Neovim, tmux, Zed, VS Code, ghostty, zsh, starship, ruff, clang-format |
 | `snippets/hypr/` | Hyprland (Lua) keybinds, input, layout and window rules, appended to Omarchy's files |
 | `omarchy-plugins/aztrek.hotspot/` | Wi-Fi hotspot bar widget with tests |
+| `omarchy-plugins/hornet.power-menu/` | Power button and session menu bar widget with tests |
 | `packages/` | pacman, AUR, VS Code, Zed extensions and web-app lists |
 | `python/` | GPU PyTorch/TensorFlow project example and the TensorFlow CUDA preload hook |
-| `docs/` | The reasoning and recipes: bootstrap, Hyprland, editors, terminal, toolchains, system tweaks, hotspot, apps |
+| `docs/` | The reasoning and recipes: bootstrap, Hyprland, editors, terminal, toolchains, system tweaks, hotspot, apps, power menu |
 
 ## Highlights of the setup
 
@@ -49,6 +50,7 @@ Then follow the printed `manual` steps and the docs. `./deploy.sh --only nvim` l
 - Ghostty and Brave Origin instead of Omarchy 4.6's defaults (foot, Google Chrome).
 - tmux with prefix `Ctrl+S`, zero escape delay, resurrect; zsh with starship; Neovim tuned to feel like Zed.
 - Themed hotspot toggle in the top bar.
+- A power button at the far right of the bar: lock, sleep, log out, restart, restart to BIOS, shut down.
 - Codeforces: one click fetches a problem into Zed, `cf test` and `cf submit` in a terminal check and submit it.
 
 ## Safety

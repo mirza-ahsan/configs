@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "hornet.power-menu",
+  "name": "Power Menu",
+  "version": "1.0.0",
+  "author": "hornet",
+  "license": "MIT",
+  "description": "A power button for the bar that opens a session menu: lock, sleep, log out, restart, restart to BIOS and shut down.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Power Menu",
+    "description": "Lock, sleep, log out, restart or shut down from the bar.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

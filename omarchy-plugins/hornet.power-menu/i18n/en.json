@@ -1,0 +1,15 @@
+{
+  "tooltip": "Power",
+  "action.lock": "Lock",
+  "action.sleep": "Sleep",
+  "action.hibernate": "Hibernate",
+  "action.logout": "Log out",
+  "action.reboot": "Restart",
+  "action.firmware": "Restart to BIOS",
+  "action.shutdown": "Shut down",
+  "confirm.logout": "Click again to log out",
+  "confirm.reboot": "Click again to restart",
+  "confirm.firmware": "Click again to restart to BIOS",
+  "confirm.shutdown": "Click again to shut down",
+  "dryRun": "Dry run: %1"
+}
