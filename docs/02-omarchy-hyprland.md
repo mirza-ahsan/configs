@@ -137,7 +137,7 @@ text-size command.
 - Weather on StormFiber: under 4.5, Open-Meteo answered `403` to curl's default User-Agent and the widget stayed
   hidden. 4.6 sends its own User-Agent, so no workaround is needed.
 - Themes: never edit colors here. `omarchy theme set <name>` changes everything, including Zed (`omazed`
-  hook in `~/.config/omarchy/hooks/theme-set.d/omazed`), VS Code and Neovim (hot reload).
+  hook in `~/.config/omarchy/hooks/theme-set.d/omazed`, plus `omazed-boost` for syntax colors, docs/03), VS Code and Neovim (hot reload).
 - Menu: `~/.config/omarchy/extensions/omarchy-menu.jsonc` hides Install menu entries the owner does not use (whole
   Service, AI, Gaming and Windows sections, plus unwanted browsers, editors, terminals and language setups). Nothing is
   deleted; remove a line to bring an entry back.

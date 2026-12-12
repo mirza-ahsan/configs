@@ -72,7 +72,16 @@ file containing an unused import, an undefined name and `def f(x: int) -> str: r
 - `settings.json`: Vim mode, relative line numbers, JetBrainsMono Nerd Font 20, AI disabled, file tabs shown, otherwise
   quiet chrome (minimap off, buttons hidden), `session.trust_all_worktrees`, format on save, per-language servers as
   in the matrix above, pyrefly settings (default preset), auto-install of `charmed-icons`, `pyrefly`, `ruff`.
-  The `theme` key is absent: the `omazed` package sets it when the Omarchy theme changes.
+  The `theme` key is absent: the `omazed` package sets it to `Omazed` on its first run. If an older theme name is
+  still there, set `"theme": "Omazed"` by hand.
+- Syntax colors: omazed builds `~/.config/zed/themes/omazed.json` from the Omarchy theme. With an almost all-grey theme
+  (Solitude, Matte Black, Vantablack, White) every token came out grey and highlighting looked absent. The theme-set
+  hook `~/.config/omarchy/hooks/theme-set.d/omazed` therefore runs `omazed-boost` after omazed. For grey themes it
+  gives code tokens soft, low-saturation colors at even brightness: steel blue keywords, sage functions, sand strings,
+  terracotta numbers and constants, lavender types. Variables, operators and comments keep the theme's greys. Themes
+  that already have colors keep them. Keywords are bold and comments italic in every theme. Edit `ROLES` in the
+  script to change a color, then rerun the hook: `~/.config/omarchy/hooks/theme-set.d/omazed "$(cat
+  ~/.local/state/omarchy/current/theme.name)"`.
 - `keymap.json`: ctrl-shift-e toggles the right project dock, `g o` start of document, space-leader file finder,
   splits, format, rename, diagnostics, `- -` code actions, `K` hover.
 - Extensions install themselves from `auto_install_extensions`; list in `packages/zed-extensions.txt`.

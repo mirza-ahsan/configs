@@ -1,0 +1,3 @@
+#!/bin/bash
+omazed set "$1"
+omazed-boost

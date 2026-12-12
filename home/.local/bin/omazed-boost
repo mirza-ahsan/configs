@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Give Zed's Omazed theme readable syntax highlighting.
+
+omazed builds ~/.config/zed/themes/omazed.json from the current Omarchy theme.
+This runs after it (from the theme-set hook).
+
+Some Omarchy themes (Solitude, Matte Black, Vantablack, White) are almost all
+grey, so every token comes out grey and highlighting looks absent. For those,
+code tokens get a set of soft, low-saturation colours at even brightness, so
+they differ by hue without looking loud. Themes that already have colours keep
+them. Either way keywords are bold and comments italic.
+Running it twice is safe: the result is marked and skipped the second time.
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+THEME = Path.home() / ".config/zed/themes/omazed.json"
+MARK = " + omazed-boost"  # added to the family author once done
+
+GREY_THEME = 0.03  # median chroma of code tokens below this counts as a grey theme
+
+# Role: (hue in degrees, chroma, lightness offset). Muted on purpose.
+ROLES = {
+    "keyword": (255, 0.060, 0.00),  # steel blue
+    "function": (170, 0.055, 0.02),  # sage
+    "string": (85, 0.060, 0.02),  # sand
+    "number": (45, 0.080, -0.02),  # terracotta
+    "type": (300, 0.050, 0.01),  # lavender
+    "special": (10, 0.055, -0.01),  # dusty rose
+    "decorator": (100, 0.070, 0.00),  # olive gold
+    "property": (230, 0.025, 0.03),  # light slate
+}
+TOKENS = {
+    "keyword": "keyword", "tag": "keyword", "title": "keyword",
+    "function": "function", "link_uri": "function",
+    "string": "string", "string.special": "string", "text.literal": "string",
+    "string.escape": "number", "string.regex": "number", "string.special.symbol": "number",
+    "number": "number", "boolean": "number", "constant": "number",
+    "type": "type", "constructor": "type", "enum": "type", "variant": "type",
+    "variable.special": "special", "label": "special",
+    "attribute": "decorator", "preproc": "decorator",
+    "property": "property",
+}
+BASE_L = {"dark": 0.78, "light": 0.50}
+COMMENT_DARK_MIN, COMMENT_LIGHT_MAX = 0.58, 0.62
+
+WEIGHTS = {"keyword": 700, "title": 700}
+ITALIC = {"comment", "comment.doc"}
+
+
+def srgb_to_lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def lin_to_srgb(c):
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def hex_to_oklch(h):
+    r, g, b = (srgb_to_lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5))
+    l_ = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m_ = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s_ = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
+    a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
+    bb = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    return L, math.hypot(a, bb), math.atan2(bb, a)
+
+
+def oklch_to_rgb(L, C, H):
+    a, b = C * math.cos(H), C * math.sin(H)
+    l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s_ = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    return (
+        4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+        -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+        -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_,
+    )
+
+
+def oklch_to_hex(L, C, H):
+    for _ in range(40):  # lower chroma until the colour fits in sRGB
+        rgb = oklch_to_rgb(L, C, H)
+        if all(-1e-4 <= v <= 1 + 1e-4 for v in rgb):
+            break
+        C *= 0.9
+    return "#" + "".join(f"{round(min(max(lin_to_srgb(min(max(v, 0), 1)), 0), 1) * 255):02x}" for v in rgb)
+
+
+def is_hex(value):
+    return isinstance(value, str) and len(value) == 7 and value.startswith("#")
+
+
+def main():
+    data = json.loads(THEME.read_text())
+    if MARK in data.get("author", ""):
+        return
+    for theme in data.get("themes", []):
+        mode = "light" if theme.get("appearance") == "light" else "dark"
+        syntax = theme["style"]["syntax"]
+
+        chromas = sorted(hex_to_oklch(syntax[k]["color"])[1]
+                         for k in TOKENS if k in syntax and is_hex(syntax[k].get("color")))
+        grey_theme = bool(chromas) and chromas[len(chromas) // 2] < GREY_THEME
+
+        for key, style in syntax.items():
+            color = style.get("color")
+            if grey_theme and key in TOKENS:
+                hue, chroma, dl = ROLES[TOKENS[key]]
+                if mode == "light":
+                    chroma, dl = chroma * 1.4, -dl
+                style["color"] = oklch_to_hex(BASE_L[mode] + dl, chroma, math.radians(hue))
+            elif key in ITALIC and is_hex(color):
+                L, C, H = hex_to_oklch(color)
+                L = max(L, COMMENT_DARK_MIN) if mode == "dark" else min(L, COMMENT_LIGHT_MAX)
+                style["color"] = oklch_to_hex(L, C, H)
+            if key in WEIGHTS:
+                style["font_weight"] = WEIGHTS[key]
+            if key in ITALIC:
+                style["font_style"] = "italic"
+
+    data["author"] = data.get("author", "") + MARK
+    tmp = THEME.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(THEME)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError) as err:
+        print(f"omazed-boost: {err}", file=sys.stderr)
+        sys.exit(1)
