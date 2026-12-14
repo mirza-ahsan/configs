@@ -24,6 +24,8 @@ before the upgrade.
 
 This section applies to Limine installs. New Omarchy 4.6 UEFI installs use systemd-boot instead, and
 `omarchy boot switch` moves a Limine machine to it, which would leave the menu customizations below behind.
+Dual boot on separate drives and Secure Boot (Omarchy 4.6's built-in route, or Limine with your own keys) are in
+`10`.
 
 Omarchy generates `/boot/limine.conf` (root only); boot entries come from limine-entry-tool and
 limine-snapper-sync. Only edit the **header** (the lines before the first entry, a line starting with `/`), and make
@@ -56,7 +58,7 @@ desktop theme, if the boot menu should follow.
 - Several `wallpaper:` lines make Limine pick **one at random on each boot**.
 - Each `wallpaper:` path ends in `#<BLAKE2B hash>` of the file. With Secure Boot on and the config hash enrolled
   (sbctl or omasecboot setups), Limine **silently skips** a wallpaper without a hash, and the menu shows the colors
-  on a plain background. Without Secure Boot the hash is optional. Checked on 2026-12-07 in QEMU with OVMF enforcing
+  on a plain background (`10` covers that Secure Boot setup). Without Secure Boot the hash is optional. Checked on 2026-12-07 in QEMU with OVMF enforcing
   Secure Boot with test keys: no wallpaper without the hash, wallpaper with it.
 - Colors come from the theme's `colors.toml`. `term_font_scale: 3x3` (readable on a 3840x2400 panel; 4x4 is bigger
   but not sharper, a scaled 8x16 bitmap font), `term_margin: 0` (otherwise an untinted 64 px frame surrounds the
@@ -94,6 +96,11 @@ sudo limine-entry-tool --add-efi "Windows 11" /boot/EFI/Microsoft/Boot/bootmgfw.
 (it was 2 when Omarchy was first). Rows are Windows, Omarchy, its kernel, then the fallback; collapsed snapshots
 are not counted. Redo the `default_entry` edit after `omarchy refresh limine`, and recheck it if kernels are added
 or removed. The 4.6 upgrade kept the header and the entry order.
+
+With Windows on its **own drive and EFI partition**, a hand-written `protocol: efi_boot_entry` entry is the
+alternative: it asks the firmware to start its Windows Boot Manager entry, so Limine never reads the other drive
+(`10`). If the menu stops appearing after an update, check for `quiet: yes` in the header (Omarchy discussion
+#17981) and set `quiet: no`.
 
 ## Firewall for the hotspot (ufw)
 

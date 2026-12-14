@@ -37,7 +37,8 @@ update the repository, see "Keeping the repo current" at the bottom.
 3. Deploy files: `./deploy.sh --dry-run`, review, then `./deploy.sh`. It applies `manifest.tsv`.
 4. Walk through every `manual` row printed by the deploy and do it using the matching doc.
 5. Install editor extensions: `packages/vscode-extensions.txt`; Zed installs its own (`packages/zed-extensions.txt`).
-6. Optional topics: `docs/05-dev-toolchains.md`, `docs/06-system-tweaks.md`, `docs/08-apps-and-defaults.md`.
+6. Optional topics: `docs/05-dev-toolchains.md`, `docs/06-system-tweaks.md`, `docs/08-apps-and-defaults.md`,
+   `docs/10-dual-boot-secure-boot.md` (Windows dual boot and Secure Boot; firmware work, confirm every step).
 7. Re-run `./deploy.sh --dry-run`; every non-manual row should say `same`.
 
 **Do not run `deploy.sh` on the laptop this repo was captured from.** Its Hyprland files already contain the

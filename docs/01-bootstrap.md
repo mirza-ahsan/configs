@@ -6,6 +6,8 @@ Goal: take a fresh Omarchy install to the owner's setup with the least risk.
 
 - Omarchy 4.6 installed and booted into Hyprland (Lua-based Hyprland config, Quickshell bar).
 - Network, a user with `sudo`, and the account that will own the files.
+- Dual boot with Windows or Secure Boot: read `docs/10-dual-boot-secure-boot.md` **before** installing, since the
+  order (BIOS update, Windows first, Omarchy on its own drive) matters.
 - This repo cloned, for example `git clone git@github.com:mirza-ahsan/configs.git ~/configs`.
   (Cloning over SSH needs an SSH key that is registered on GitHub; see "Git and SSH" below.)
 
@@ -34,7 +36,7 @@ manager (`04`).
 6. **Reload.** `hyprctl reload` (Hyprland), open a new terminal (ghostty/zsh), `tmux source-file ~/.config/tmux/tmux.conf`
    (tmux), restart Neovim (it will install plugins on first start), restart Zed/VS Code.
 7. **Editor extensions.** `docs/03-editors.md`.
-8. **Optional.** toolchains (`05`), system tweaks (`06`), apps and defaults (`08`).
+8. **Optional.** toolchains (`05`), system tweaks (`06`), apps and defaults (`08`), Secure Boot (`10`).
 
 ## Git and SSH
 

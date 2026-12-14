@@ -39,7 +39,7 @@ Then follow the printed `manual` steps and the docs. `./deploy.sh --only nvim` l
 | `omarchy-plugins/hornet.power-menu/` | Power button and session menu bar widget with tests |
 | `packages/` | pacman, AUR, VS Code, Zed extensions and web-app lists |
 | `python/` | GPU PyTorch/TensorFlow project example and the TensorFlow CUDA preload hook |
-| `docs/` | The reasoning and recipes: bootstrap, Hyprland, editors, terminal, toolchains, system tweaks, hotspot, apps, power menu |
+| `docs/` | The reasoning and recipes: bootstrap, Hyprland, editors, terminal, toolchains, system tweaks, hotspot, apps, power menu, dual boot and Secure Boot |
 
 ## Highlights of the setup
 
